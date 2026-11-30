@@ -861,7 +861,7 @@ const FIN_CATS=[
   ['Educação','🎓','#7a5ea8',/educat|course|university|school|kindergarten/,'out'],
   ['Compras','🛍️','#b5578a',/shopping|electronic|clothing|kids|book|sports goods|office|pet/,'out'],
   ['Assinaturas e digitais','📺','#9c5fb5',/digital|streaming|gaming/,'out'],
-  ['Contas e telefone','📱','#5d7f9e',/telecom|internet|mobile|^tv$|services/,'out'],
+  ['Contas e telefone','📱','#5d7f9e',/telecom|internet|mobile|^tv$/,'out'],
   ['Lazer e viagens','✈️','#d0a12a',/leisure|ticket|stadium|landmark|cinema|travel|airport|airline|accom|mileage/,'out'],
   ['Seguros','🛡️','#6b7a8f',/insurance/,'out'],
   ['Tarifas e juros','⚠️','#c43d3d',/fee|interest|late payment|overdraft|loan|financing/,'out'],
@@ -881,9 +881,12 @@ function finPrep(j,demo){
     .sort((a,b)=>b.date.localeCompare(a.date));
   tx.forEach(t=>{if(!t.manual&&finIsSelf(t))t.cat='Entre contas'});
   // Pares: mesmo valor saindo de uma conta sua e entrando em outra, no mesmo dia ou no seguinte = transferência entre contas.
-  const free=tx.filter(t=>!t.manual&&finCat(t.cat)[4]!=='ignore'&&finCat(t.cat)[4]!=='invest');const used=new Set();
+  const pool=tx.filter(t=>!t.manual&&finCat(t.cat)[4]!=='invest');const used=new Set();
   const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
-  free.filter(t=>t.v<0).forEach(o=>{const m=free.find(i=>!used.has(i.id)&&i.v>0&&i.acc!==o.acc&&Math.abs(i.v+o.v)<0.005&&dd(i.date,o.date)<=1);if(m){used.add(m.id);used.add(o.id);m.cat='Entre contas';o.cat='Entre contas'}});
+  const isFree=t=>finCat(t.cat)[4]!=='ignore';
+  // primeiro casa os que já são "entre contas" entre si, depois os que sobraram contra qualquer par
+  [[a=>!isFree(a),b=>!isFree(b)],[a=>isFree(a),()=>true],[()=>true,b=>isFree(b)]].forEach(([fo,fi])=>{
+    pool.filter(t=>t.v<0&&!used.has(t.id)&&fo(t)).forEach(o=>{const m=pool.find(i=>!used.has(i.id)&&i.v>0&&fi(i)&&i.acc!==o.acc&&Math.abs(i.v+o.v)<0.005&&dd(i.date,o.date)<=1);if(m){used.add(m.id);used.add(o.id);m.cat='Entre contas';o.cat='Entre contas'}})});
   tx.forEach(t=>{if(!t.manual&&t.v>0&&/salario|pro ?labore|folha de pagamento/.test(finNorm(t.desc)))t.cat='Renda'});
   const accounts=(j.accounts||[]).map(a=>({id:a.id,bank:a.banco,name:a.nome,type:a.tipo,sub:a.subtipo,bal:Number(a.saldo)||0,limit:a.limite===''?null:Number(a.limite),avail:a['limite_disponível']===''?null:Number(a['limite_disponível']),due:a.vencimento||'',upd:a.atualizado}));
   return{tx,accounts,lastSync:j.lastSync||'',demo:!!demo};
