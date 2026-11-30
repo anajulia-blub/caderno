@@ -2411,7 +2411,7 @@ function finDemoOff(){FIN=null;finErr='';render()}
 /* números de um mês */
 function finMonth(m,upTo){
   const r={inc:0,out:0,inv:0,cats:{},tx:[]};
-  for(const t of FIN.tx){if(t.date.slice(0,7)!==m)continue;if(upTo&&+t.date.slice(8)>upTo)continue;r.tx.push(t);
+  const tdy=today();for(const t of FIN.tx){if(t.date.slice(0,7)!==m||t.date>tdy)continue;if(upTo&&+t.date.slice(8)>upTo)continue;r.tx.push(t);
     const c=finCat(t.cat);const k=c[4];
     if(k==='ignore')continue;
     if(k==='invest'){r.inv-=t.v;continue}
@@ -2438,8 +2438,8 @@ function finInsights(m,cur,isNow,day){
   if(!isNow&&cur.inc>0&&cur.out>cur.inc)out.push({lv:'bad',t:`Saiu mais do que entrou: ${brl0(cur.out)} de gastos contra ${brl0(cur.inc)} de entradas.`});
   const big=cur.tx.filter(t=>t.v<-500&&finCat(t.cat)[4]==='out'&&t.cat!=='Pix e transferências').sort((a,b)=>a.v-b.v).slice(0,3);
   if(big.length)out.push({lv:'info',t:`Maiores gastos: ${big.map(t=>`${esc(t.merch||t.desc)} (${brl0(-t.v)})`).join(', ')}.`});
-  const last={};FIN.tx.filter(t=>t.parc&&t.v<0).forEach(t=>{const [n,N]=t.parc.split('/').map(Number);const k=(t.merch||t.desc).toLowerCase().replace(/\d+\/\d+/,'').trim()+'|'+N+'|'+t.v.toFixed(2);if(!last[k]||n>last[k].n)last[k]={n,N,v:-t.v}});
-  const fut=Object.values(last).reduce((a,x)=>a+x.v*Math.max(0,x.N-x.n),0);
+  const tdy=today();const futTx=FIN.tx.filter(t=>t.date>tdy&&t.v<0);let fut=futTx.reduce((a,t)=>a-t.v,0);
+  if(!futTx.length){const last={};FIN.tx.filter(t=>t.parc&&t.v<0).forEach(t=>{const [n,N]=t.parc.split('/').map(Number);const k=(t.merch||t.desc).toLowerCase().replace(/\d+\/\d+/,'').trim()+'|'+N+'|'+t.v.toFixed(2);if(!last[k]||n>last[k].n)last[k]={n,N,v:-t.v}});fut=Object.values(last).reduce((a,x)=>a+x.v*Math.max(0,x.N-x.n),0)}
   if(fut>0)out.push({lv:'info',t:`Já tem <b>${brl0(fut)}</b> comprometidos em parcelas que ainda vão cair no cartão.`});
   const rec=finRecurring(m);const recT=rec.reduce((a,x)=>a+x.avg,0);
   if(rec.length)out.push({lv:'info',t:`Você tem ${rec.length} gastos que se repetem todo mês, uns <b>${brl0(recT)}/mês</b>. Veja abaixo se todos ainda valem.`});
@@ -2450,7 +2450,7 @@ function wsFinancas(){
   if(!FIN&&finBridge()&&!finBusy&&!finErr)setTimeout(finLoad,0);
   if(!FIN&&(finBusy||(finBridge()&&!finErr)))return `<div class="box fin-empty"><div class="fin-spin"></div>Buscando suas contas...</div>`;
   if(!FIN)return finSetup();
-  const now=today().slice(0,7);const months=[...new Set(FIN.tx.map(t=>t.date.slice(0,7)))].sort();
+  const now=today().slice(0,7);const months=[...new Set(FIN.tx.filter(t=>t.date<=today()).map(t=>t.date.slice(0,7)))].sort();
   let m=ui.finMonth&&months.includes(ui.finMonth)?ui.finMonth:(months.includes(now)?now:months[months.length-1]||now);
   const isNow=m===now;const day=+today().slice(8);
   const cur=finMonth(m);const prevSame=finMonth(finMAdd(m,-1),isNow?day:0);
