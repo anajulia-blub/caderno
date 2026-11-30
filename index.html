@@ -879,6 +879,11 @@ function finIsSelf(t){const d=finNorm(t.desc+' '+t.merch);if(FIN_SELF_RE.test(d)
 function finPrep(j,demo){
   const tx=(j.tx||[]).map(t=>({id:String(t.id),date:String(t.data).slice(0,10),desc:String(t['descrição']||''),v:Number(t.valor)||0,acc:t.conta_id,accName:t.conta,bank:t.banco,pcat:t.categoria_pluggy,cat:t.categoria&&finCat(t.categoria)[0]===t.categoria?t.categoria:finAuto(t.categoria_pluggy),manual:!!t.categoria,parc:t.parcela||'',merch:t.estabelecimento||'',note:t.nota||''}))
     .sort((a,b)=>b.date.localeCompare(a.date));
+  // Alguns cartões (ex.: Inter) mandam todas as parcelas de uma compra com a data da compra:
+  // N lançamentos iguais, mesma conta, mesmo dia, sem número de parcela. Espalha 1 por mês a partir da compra.
+  const grp={};tx.forEach(t=>{if(t.parc||t.v>-100)return;const k=t.acc+'|'+t.date+'|'+finNorm(t.merch||t.desc)+'|'+Math.round(t.v);(grp[k]=grp[k]||[]).push(t)});
+  Object.values(grp).forEach(g=>{if(g.length<2)return;const N=g.length;g.sort((a,b)=>a.id.localeCompare(b.id)).forEach((t,i)=>{const d=new Date(t.date+'T12:00:00');d.setMonth(d.getMonth()+i);t.date=dstr(d);t.parc=(i+1)+'/'+N;t.spread=1})});
+  tx.sort((a,b)=>b.date.localeCompare(a.date));
   tx.forEach(t=>{if(!t.manual&&finIsSelf(t))t.cat='Entre contas'});
   // Pares: mesmo valor saindo de uma conta sua e entrando em outra, no mesmo dia ou no seguinte = transferência entre contas.
   const pool=tx.filter(t=>!t.manual&&finCat(t.cat)[4]!=='invest');const used=new Set();
