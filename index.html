@@ -880,6 +880,11 @@ function finPrep(j,demo){
   const tx=(j.tx||[]).map(t=>({id:String(t.id),date:String(t.data).slice(0,10),desc:String(t['descrição']||''),v:Number(t.valor)||0,acc:t.conta_id,accName:t.conta,bank:t.banco,pcat:t.categoria_pluggy,cat:t.categoria&&finCat(t.categoria)[0]===t.categoria?t.categoria:finAuto(t.categoria_pluggy),manual:!!t.categoria,parc:t.parcela||'',merch:t.estabelecimento||'',note:t.nota||''}))
     .sort((a,b)=>b.date.localeCompare(a.date));
   tx.forEach(t=>{if(!t.manual&&finIsSelf(t))t.cat='Entre contas'});
+  // Pares: mesmo valor saindo de uma conta sua e entrando em outra, no mesmo dia ou no seguinte = transferência entre contas.
+  const free=tx.filter(t=>!t.manual&&finCat(t.cat)[4]!=='ignore'&&finCat(t.cat)[4]!=='invest');const used=new Set();
+  const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
+  free.filter(t=>t.v<0).forEach(o=>{const m=free.find(i=>!used.has(i.id)&&i.v>0&&i.acc!==o.acc&&Math.abs(i.v+o.v)<0.005&&dd(i.date,o.date)<=1);if(m){used.add(m.id);used.add(o.id);m.cat='Entre contas';o.cat='Entre contas'}});
+  tx.forEach(t=>{if(!t.manual&&t.v>0&&/salario|pro ?labore|folha de pagamento/.test(finNorm(t.desc)))t.cat='Renda'});
   const accounts=(j.accounts||[]).map(a=>({id:a.id,bank:a.banco,name:a.nome,type:a.tipo,sub:a.subtipo,bal:Number(a.saldo)||0,limit:a.limite===''?null:Number(a.limite),avail:a['limite_disponível']===''?null:Number(a['limite_disponível']),due:a.vencimento||'',upd:a.atualizado}));
   return{tx,accounts,lastSync:j.lastSync||'',demo:!!demo};
 }
