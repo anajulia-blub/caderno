@@ -1039,8 +1039,10 @@ function finPlanCalc(){
   const monthLeft=perDay*leftDays;
   // previsão por mês (mantendo o ritmo de hoje)
   rows.forEach(r=>{const a=new Date(r.m+'-01T12:00:00'),b=new Date(a.getFullYear(),a.getMonth()+1,0,12);const from=r.m===m?d0:a;const to=r.m===gm?new Date(dg-864e5):b;r.days=Math.max(0,Math.round((to-from)/864e5)+1);r.budget=perDay*r.days});
-  const spent=finMonth(m).out;
-  return{P,pos,fut,pool,days,perDay,leftDays,monthLeft,rows,spent,m};
+  // gasto novo do mês: tira as parcelas de compras antigas (2/6, 3/6...), que já estavam na conta do cartão
+  const mo=finMonth(m);const oldParc=mo.tx.filter(t=>t.v<0&&t.parc&&+t.parc.split('/')[0]>1&&finCat(t.cat)[4]==='out').reduce((a,t)=>a-t.v,0);
+  const spent=Math.max(0,mo.out-oldParc);
+  return{P,pos,fut,pool,days,perDay,leftDays,monthLeft,rows,spent,oldParc,m};
 }
 function finPlanBox(){
   if(FIN.demo)return'';
@@ -1055,7 +1057,7 @@ function finPlanBox(){
   return `<section class="box fin-plan"><h3>Quanto posso gastar <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=!ui.finPlanEdit;render()">${ui.finPlanEdit?'fechar':'editar plano'}</a></span></h3>
     <div class="fp-top">${head}<div class="fp-goal"><span>Meta</span><b>${brl0(P.goal)} guardados em ${gd}</b><small>${esc(P.note||'')}</small>
       <span style="margin-top:8px">Hoje você tem</span><b class="${c.pos.net<0?'neg':''}">${brl0(c.pos.net)}</b><small>contas ${brl0(c.pos.cash)} + investimentos ${brl0(c.pos.inv)} − cartões ${brl0(c.pos.card)} (com parcelas)</small></div></div>
-    ${tbl}<div class="fp-note">Previsão mantendo o mesmo ritmo por dia. Se gastar menos num mês, o que sobrar vai pros próximos. Gasto em ${finMLabel(c.m)} até agora: ${brl0(c.spent)}.</div>${edit}</section>`;
+    ${tbl}<div class="fp-note">Previsão mantendo o mesmo ritmo por dia. Se gastar menos num mês, o que sobrar vai pros próximos. Compras novas em ${finMLabel(c.m)} até agora: ${brl0(c.spent)}${c.oldParc?` (fora ${brl0(c.oldParc)} de parcelas antigas, que já estavam descontadas)`:''}. As parcelas que ainda vão cair já estão descontadas do valor acima.</div>${edit}</section>`;
 }
 function finPlanForm(P){
   const m=today().slice(0,7),gm=(P.goalDate||'').slice(0,7)||finMAdd(m,4);const ms=[];for(let x=m;x<=gm;x=finMAdd(x,1))ms.push(x);
