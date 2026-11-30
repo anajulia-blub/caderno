@@ -881,6 +881,8 @@ function finPrep(j,demo){
     .sort((a,b)=>b.date.localeCompare(a.date));
   // Alguns cartões (ex.: Inter) mandam todas as parcelas de uma compra com a data da compra:
   // N lançamentos iguais, mesma conta, mesmo dia, sem número de parcela. Espalha 1 por mês a partir da compra.
+  const pg={};tx.forEach(t=>{if(!t.parc||t.v>=0)return;const k=t.acc+'|'+t.date+'|'+finNorm(t.merch||t.desc)+'|'+Math.round(t.v);(pg[k]=pg[k]||[]).push(t)});
+  Object.values(pg).forEach(g=>{if(new Set(g.map(t=>t.parc)).size<2)return;g.forEach(t=>{const n=+t.parc.split('/')[0]||1;const d=new Date(t.date+'T12:00:00');d.setMonth(d.getMonth()+n-1);t.date=dstr(d);t.spread=1})});
   const grp={};tx.forEach(t=>{if(t.parc||t.v>-100)return;const k=t.acc+'|'+t.date+'|'+finNorm(t.merch||t.desc)+'|'+Math.round(t.v);(grp[k]=grp[k]||[]).push(t)});
   Object.values(grp).forEach(g=>{if(g.length<2)return;const N=g.length;g.sort((a,b)=>a.id.localeCompare(b.id)).forEach((t,i)=>{const d=new Date(t.date+'T12:00:00');d.setMonth(d.getMonth()+i);t.date=dstr(d);t.parc=(i+1)+'/'+N;t.spread=1})});
   tx.sort((a,b)=>b.date.localeCompare(a.date));
