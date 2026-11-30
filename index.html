@@ -910,13 +910,19 @@ function finPrep(j,demo){
   [[a=>!isFree(a),b=>!isFree(b)],[a=>isFree(a),()=>true],[()=>true,b=>isFree(b)]].forEach(([fo,fi])=>{
     pool.filter(t=>t.v<0&&!used.has(t.id)&&fo(t)).forEach(o=>{const m=pool.find(i=>!used.has(i.id)&&i.v>0&&fi(i)&&i.acc!==o.acc&&Math.abs(i.v+o.v)<0.005&&dd(i.date,o.date)<=1);if(m){used.add(m.id);used.add(o.id);m.cat='Entre contas';o.cat='Entre contas'}})});
   tx.forEach(t=>{if(!t.manual&&t.v>0&&/salario|pro ?labore|folha de pagamento/.test(finNorm(t.desc)))t.cat='Renda'});
+  const rules=(db.settings||{}).finRules||{};tx.forEach(t=>{if(t.manual||finCat(t.cat)[4]==='ignore')return;const r=rules[finKey(t)];if(r)t.cat=r});
   const accounts=(j.accounts||[]).map(a=>({id:a.id,bank:a.banco,name:a.nome,type:a.tipo,sub:a.subtipo,bal:Number(a.saldo)||0,limit:a.limite===''?null:Number(a.limite),avail:a['limite_disponível']===''?null:Number(a['limite_disponível']),due:a.vencimento||'',upd:a.atualizado}));
   return{tx,accounts,lastSync:j.lastSync||'',demo:!!demo};
 }
 async function finCall(p){const b=finBridge();const r=await fetch(b.finUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...p,key:b.finKey})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
 async function finLoad(){if(finBusy||!finBridge())return;finBusy=true;finErr='';render();try{FIN=finPrep(await finCall({action:'fin'}))}catch(e){finErr=e.message}finBusy=false;render()}
 async function finSync(){if(finBusy)return;if(!finBridge()){toast('Ligue a ponte de Finanças nas Configurações');return}finBusy=true;finErr='';render();try{const r=await finCall({action:'sync'});FIN=finPrep(await finCall({action:'fin'}));toast(r.msg?'Atualizado: '+r.msg:'Atualizado')}catch(e){finErr=e.message;toast('Não deu pra atualizar: '+e.message)}finBusy=false;render()}
-function finSetCat(id,name){const t=FIN&&FIN.tx.find(x=>x.id===id);if(!t)return;t.cat=name||finAuto(t.pcat);t.manual=!!name;render();if(!FIN.demo&&finBridge())finCall({action:'setcat',id,value:name||''}).catch(e=>toast('Não salvou na planilha: '+e.message))}
+// Quem recebe/cobra: estabelecimento, ou o nome depois do "|" / "Pix enviado para". Serve pra lembrar a categoria da próxima vez.
+function finKey(t){let x=t.merch||t.desc||'';if(!t.merch){x=x.split('|').pop();x=x.replace(/^(pix|transferencia|transferência)\s+(enviad[oa]|recebid[oa])\s*(pelo pix)?\s*(para|de|-)?\s*/i,'')}return finNorm(x).replace(/[^a-z ]/g,' ').replace(/\b(ltda|s a|sa|me|eireli)\b/g,'').replace(/\s+/g,' ').trim()}
+function finSetCat(id,name){const t=FIN&&FIN.tx.find(x=>x.id===id);if(!t)return;t.cat=name||finAuto(t.pcat);t.manual=!!name;
+  const k=finKey(t);if(k.length>3&&!FIN.demo){const st=db.settings||(db.settings={});st.finRules=st.finRules||{};if(name)st.finRules[k]=name;else delete st.finRules[k];save();
+    const n=FIN.tx.filter(x=>x!==t&&!x.manual&&finKey(x)===k&&finCat(x.cat)[4]!=='ignore');n.forEach(x=>x.cat=name||finAuto(x.pcat));if(n.length&&name)toast(`Também mudei ${n.length} outra${n.length>1?'s':''} de ${t.merch||k}. Daqui pra frente vai direto pra ${name}.`)}
+  render();if(!FIN.demo&&finBridge())finCall({action:'setcat',id,value:name||''}).catch(e=>toast('Não salvou na planilha: '+e.message))}
 function finDemoOn(){FIN=finDemo();render()}
 function finDemoOff(){FIN=null;finErr='';render()}
 
