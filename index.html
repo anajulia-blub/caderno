@@ -892,7 +892,7 @@ const finNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\
 const FIN_SELF_RE=/conta investimento|conta digital|mesma titularidade|pagamento de fatura|pagto lcto|pagamento para banco|pagamento fatura|transferencia entre contas/;
 function finIsSelf(t){const d=finNorm(t.desc+' '+t.merch);if(FIN_SELF_RE.test(d))return true;const names=String((db.settings||{}).finSelf||'').split(/[,;\n]/).map(finNorm).map(x=>x.trim()).filter(x=>x.length>4);return names.some(n=>d.includes(n))}
 function finPrep(j,demo){
-  const tx=(j.tx||[]).map(t=>({id:String(t.id),date:String(t.data).slice(0,10),desc:String(t['descrição']||''),v:Number(t.valor)||0,acc:t.conta_id,accName:t.conta,bank:t.banco,pcat:t.categoria_pluggy,cat:t.categoria&&finCat(t.categoria)[0]===t.categoria?t.categoria:finAuto(t.categoria_pluggy),manual:!!t.categoria,parc:t.parcela||'',merch:t.estabelecimento||'',note:t.nota||''}))
+  const tx=(j.tx||[]).map(t=>({id:String(t.id),date:String(t.data).slice(0,10),desc:String(t['descrição']||''),v:Number(t.valor)||0,acc:t.conta_id,accName:t.conta,bank:t.banco,pcat:t.categoria_pluggy,cat:t.categoria&&finCat(t.categoria)[0]===t.categoria?t.categoria:finAuto(t.categoria_pluggy),manual:!!t.categoria,parc:(()=>{const x=String(t.parcela||'');const d=x.match(/^\d{4}-(\d{2})-(\d{2})/);return d?(+d[2])+'/'+(+d[1]):x})(),merch:t.estabelecimento||'',note:t.nota||''}))
     .sort((a,b)=>b.date.localeCompare(a.date));
   // Alguns cartões (ex.: Inter) mandam todas as parcelas de uma compra com a data da compra:
   // N lançamentos iguais, mesma conta, mesmo dia, sem número de parcela. Espalha 1 por mês a partir da compra.
@@ -1039,6 +1039,7 @@ function finPlanCalc(){
 function finPlanBox(){
   if(FIN.demo)return'';
   const c=finPlanCalc();
+  if(!c&&ui.finPlanEdit&&finPlanCfg())return `<section class="box fin-plan"><h3>Quanto posso gastar <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=false;render()">fechar</a></span></h3><p class="mut" style="margin:0">Preencha a meta, a data e a renda. O cálculo aparece assim que tiver meta e data.</p>${finPlanForm(finPlanCfg())}</section>`;
   if(!c)return `<section class="box fin-plan"><h3>Quanto posso gastar</h3><p class="mut" style="margin:0 0 10px">Diga sua meta e quanto vai entrar por mês. A Central calcula, todo dia, quanto você ainda pode gastar no mês sem furar a meta.</p><button class="btn primary" onclick="finPlanEdit()">Montar meu plano</button></section>`;
   const P=c.P,ok=c.pool>=0;const gd=fmtDate(P.goalDate);
   const edit=ui.finPlanEdit?finPlanForm(P):'';
