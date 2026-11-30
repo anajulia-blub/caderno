@@ -873,9 +873,13 @@ const FIN_CATS=[
 const finCat=n=>FIN_CATS.find(c=>c[0]===n)||FIN_CATS[FIN_CATS.length-1];
 const finAuto=p=>{const s=String(p||'').toLowerCase();return(FIN_CATS.find(c=>c[3].test(s))||FIN_CATS[FIN_CATS.length-1])[0]};
 
+const finNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const FIN_SELF_RE=/conta investimento|conta digital|mesma titularidade|pagamento de fatura|pagto lcto|pagamento para banco|pagamento fatura|transferencia entre contas/;
+function finIsSelf(t){const d=finNorm(t.desc+' '+t.merch);if(FIN_SELF_RE.test(d))return true;const names=String((db.settings||{}).finSelf||'').split(/[,;\n]/).map(finNorm).map(x=>x.trim()).filter(x=>x.length>4);return names.some(n=>d.includes(n))}
 function finPrep(j,demo){
   const tx=(j.tx||[]).map(t=>({id:String(t.id),date:String(t.data).slice(0,10),desc:String(t['descrição']||''),v:Number(t.valor)||0,acc:t.conta_id,accName:t.conta,bank:t.banco,pcat:t.categoria_pluggy,cat:t.categoria&&finCat(t.categoria)[0]===t.categoria?t.categoria:finAuto(t.categoria_pluggy),manual:!!t.categoria,parc:t.parcela||'',merch:t.estabelecimento||'',note:t.nota||''}))
     .sort((a,b)=>b.date.localeCompare(a.date));
+  tx.forEach(t=>{if(!t.manual&&finIsSelf(t))t.cat='Entre contas'});
   const accounts=(j.accounts||[]).map(a=>({id:a.id,bank:a.banco,name:a.nome,type:a.tipo,sub:a.subtipo,bal:Number(a.saldo)||0,limit:a.limite===''?null:Number(a.limite),avail:a['limite_disponível']===''?null:Number(a['limite_disponível']),due:a.vencimento||'',upd:a.atualizado}));
   return{tx,accounts,lastSync:j.lastSync||'',demo:!!demo};
 }
@@ -1944,6 +1948,7 @@ function viewSettings(){
     <h2 class="sec">Finanças (Meu Pluggy)</h2>
     <div class="note">A aba Finanças lê suas contas por uma ponte própria (Apps Script na planilha "Central AJG · Finanças"), separada da ponte da agenda. Só leitura: nada aqui movimenta dinheiro.</div>
     <label>Ponte de Finanças: URL do app da Web</label><input value="${esc(settings().finUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec" onchange="settings().finUrl=this.value.trim();FIN=null;finErr='';save()">
+    <label>Seu nome como aparece nos extratos (separe por vírgula). Transferências com esse nome contam como "Entre contas", não como gasto.</label><input value="${esc(settings().finSelf||'')}" placeholder="Nome completo" onchange="settings().finSelf=this.value.trim();FIN=null;finErr='';save()">
     <label>Chave da ponte de Finanças</label><input type="password" value="${esc(settings().finKey||'')}" onchange="settings().finKey=this.value.trim();FIN=null;finErr='';save()">
     ${finBridge()?'<div style="margin-top:8px"><span class="pill done">Ponte de Finanças ligada</span> <a href="#/w/sp_pessoal/financas" style="text-decoration:underline;font-size:14px">abrir Finanças</a></div>':''}
     <h2 class="sec">Minha rotina (usada no encaixe automático)</h2>
