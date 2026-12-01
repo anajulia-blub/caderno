@@ -1125,7 +1125,12 @@ function finCashPlan(c){
   const out={}; // due date -> {cardId: amount}
   const add=(k,due,v)=>{if(due<t)return;(out[due]=out[due]||{});out[due][k.id]=(out[due][k.id]||0)+v};
   // compras e parcelas já lançadas no cartão (sem pagamentos de fatura)
-  cards.forEach(k=>FIN.tx.forEach(x=>{if(x.acc!==k.id||finCat(x.cat)[4]==='ignore')return;const due=finDueOf(k,x.date);add(k,due,-x.v)}));
+  // fatura atual = o que o banco diz que está usado no cartão, menos as parcelas com data futura; parcelas futuras vão cada uma pra sua fatura
+  cards.forEach(k=>{const used=Math.max(k.bal||0,(k.limit!=null&&k.avail!=null)?k.limit-k.avail:0);let futSum=0;
+    FIN.tx.forEach(x=>{if(x.acc!==k.id||x.date<=t||x.v>=0||finCat(x.cat)[4]==='ignore')return;futSum+=-x.v;add(k,finDueOf(k,x.date),-x.v)});
+    // se o cartão já fechou e ainda não venceu, a fatura atual é a que vence agora (as poucas compras depois do fechamento entram junto, por segurança)
+    const dd=new Date(t+'T12:00:00');const prevClose=new Date(dd.getFullYear(),dd.getMonth()-(dd.getDate()>k.closeDay?0:1),k.closeDay,12);const dueClosed=finDueOf(k,dstr(prevClose));
+    add(k,dueClosed>=t?dueClosed:finDueOf(k,t),Math.max(0,used-futSum))});
   // gasto novo previsto (pode gastar por dia), no cartão mais usado
   if(main){const d=new Date(t+'T12:00:00'),g=new Date(goal+'T12:00:00');for(;d<g;d.setDate(d.getDate()+1))add(main,finDueOf(main,dstr(d)),Math.max(0,c.perDay))}
   // meses
