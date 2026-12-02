@@ -770,6 +770,7 @@ table.tasks td.selc{width:28px}table.tasks tr.sel td{background:#f3efe7}
 @media(max-width:700px){.fp-top{grid-template-columns:1fr}}
 .fp-big{background:#e9f2ea;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
 .fp-big span{font-size:14px;color:#3d6b48}.fp-big b{font-size:34px;font-weight:700;letter-spacing:-.02em;color:#24512f}.fp-big small{font-size:13px;color:#3d6b48}
+.fp-sub{margin-top:12px;padding-top:10px;border-top:1px solid rgba(36,81,47,.18);display:flex;flex-direction:column;gap:2px}.fp-sub span{font-size:13px}.fp-sub b{font-size:18px!important;font-weight:650}.fp-sub small{font-size:12px}
 .fp-big.bad{background:#fbeceb}.fp-big.bad span,.fp-big.bad small{color:#8c2a1f}.fp-big.bad b{color:#c2402f;font-size:28px}
 .fp-goal{display:flex;flex-direction:column;gap:2px;font-size:14px}.fp-goal span{color:var(--muted);font-size:13px}.fp-goal small{color:var(--muted);font-size:12px}.fp-goal b.neg{color:#c2402f}
 .fp-rows{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
@@ -1067,7 +1068,15 @@ function finPlanBox(){
   if(!c)return `<section class="box fin-plan"><h3>Quanto posso gastar</h3><p class="mut" style="margin:0 0 10px">Diga sua meta e quanto vai entrar por mês. A Central calcula, todo dia, quanto você ainda pode gastar no mês sem furar a meta.</p><button class="btn primary" onclick="finPlanEdit()">Montar meu plano</button></section>`;
   const P=c.P,ok=c.pool>=0;const gd=fmtDate(P.goalDate);
   const edit=ui.finPlanEdit?finPlanForm(P):'';
-  const head=ok?`<div class="fp-big"><span>Você ainda pode gastar em ${finMLabel(c.m,true).split(' de ')[0]}</span><b>${brl0(c.monthLeft)}</b><small>${brl0(c.perDay)} por dia · faltam ${c.leftDays} dia${c.leftDays>1?'s':''} no mês</small></div>`
+  // O que dá pra gastar DE VERDADE hoje: dinheiro na conta + limite livre dos cartões (investimento não entra, é guardado).
+  const L=(()=>{const cash=Math.max(0,c.pos.cash);const cards=FIN.accounts.filter(a=>a.type==='CREDIT').map(a=>({bank:a.bank,free:Math.max(0,a.avail!=null?a.avail:((a.limit||0)-(a.bal||0)))}));
+    const free=cards.reduce((x,k)=>x+k.free,0);const liq=cash+free;
+    const pd=+(P.payDay||10);const td=new Date(today()+'T12:00:00');let pay=new Date(td.getFullYear(),td.getMonth(),pd,12);if(pay<=td)pay=new Date(td.getFullYear(),td.getMonth()+1,pd,12);
+    const dPay=Math.max(1,Math.round((pay-td)/864e5));const planToPay=c.perDay*dPay;const now=Math.max(0,Math.min(liq,planToPay,c.monthLeft));
+    return{cash,cards,free,liq,pay,dPay,planToPay,now,later:Math.max(0,c.monthLeft-now)}})();
+  const head=ok?`<div class="fp-big"><span>Pode gastar até o salário (dia ${+(P.payDay||10)}/${L.pay.getMonth()+1})</span><b>${brl0(L.now)}</b>
+      <small>${L.liq<L.planToPay?`Limitado pelo que está livre hoje: conta ${brl0(L.cash)}${L.cards.map(k=>` + ${esc(k.bank)} ${brl0(k.free)}`).join('')}`:`${brl0(c.perDay)} por dia nos próximos ${L.dPay} dias · livre hoje: conta ${brl0(L.cash)}${L.cards.map(k=>` + ${esc(k.bank)} ${brl0(k.free)}`).join('')}`}</small>
+      <div class="fp-sub"><span>No mês todo o plano deixa</span><b>${brl0(c.monthLeft)}</b><small>${L.later?`${brl0(L.later)} só depois do salário e das faturas pagas, quando o limite dos cartões volta`:'tudo disponível agora'}</small></div></div>`
     :`<div class="fp-big bad"><span>Do jeito que está, a meta não fecha</span><b>faltam ${brl0(-c.pool)}</b><small>mesmo sem gastar nada até ${gd}. Vale rever a meta ou a data.</small></div>`;
   const tbl=`<div class="fp-rows">${c.rows.filter(r=>r.days>0).map(r=>`<div class="fp-row ${r.m===c.m?'on':''}"><span>${finMLabel(r.m)}</span><b>${brl0(Math.max(0,r.budget))}</b><small>${r.inc?'entra '+brl0(r.inc):r.m===c.m?'renda já caiu':'—'}</small></div>`).join('')}</div>`;
   return `<section class="box fin-plan"><h3>Quanto posso gastar <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=!ui.finPlanEdit;render()">${ui.finPlanEdit?'fechar':'editar plano'}</a></span></h3>
