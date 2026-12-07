@@ -1151,12 +1151,12 @@ function finMeses(){
   const pj=ms.some(r=>r.sp&&r.sp.pj),s=k=>r=>r.sp?r.sp[k]:0;
   return `<section class="box"><h3>Mês a mês até ${gd} <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=!ui.finPlanEdit;render()">${ui.finPlanEdit?'fechar':'editar plano'}</a></span></h3>
     ${ui.finPlanEdit?finPlanForm(P):''}
-    <div class="fp-tw"><table class="fp-t">${hd}<tbody>${row('Cai pra você',r=>r.inc)}${row('Faturas dos cartões',r=>-r.bill)}${ms.some(r=>r.owe)?row('Contas avulsas',r=>-r.owe):''}${row('Na conta no fim do mês',r=>r.acc,'ac')}${row('Pode gastar no mês',r=>r.liv)}</tbody></table></div>
-    <p class="fp-note">Em ${gd}: ${brl0(X.end)} na conta, menos ${brl0(X.pending)} de faturas que ainda vencem, dá <b>${brl0(X.end-X.pending)} livres</b>.</p>
-    <details class="fr-d"><summary>Ver ${pj?'impostos e ':''}cada cartão</summary><div class="fp-tw"><table class="fp-t">${hd}<tbody>
-      ${pj?row('Nota da empresa',s('gross'))+row(`Simples (${String(P.pj.simples).replace('.',',')}%)`,r=>-s('das')(r))+row('INSS do pró-labore',r=>-s('inss')(r))+row('Fica na empresa',r=>-s('keep')(r)):''}
-      ${X.cards.filter(k=>ms.some(r=>r.byCard[k.id]>=1)).map(k=>row(`Fatura ${esc(k.bank)} (fecha ${k.closeDay}, vence ${k.dueDay})`,r=>-(r.byCard[k.id]||0))).join('')}</tbody></table></div>
-      <p class="fp-note">As faturas já incluem as parcelas que vão cair e o "pode gastar" de cada dia.</p></details></section>`;
+    <div class="fp-tw"><table class="fp-t">${hd}<tbody>${row('Cai pra você',r=>r.inc)}${X.cards.filter(k=>ms.some(r=>r.byCard[k.id]>=1)).map(k=>row(`Fatura ${esc(k.bank)} (dia ${k.dueDay})`,r=>-(r.byCard[k.id]||0))).join('')}${ms.some(r=>r.owe)?row('Contas avulsas',r=>-r.owe):''}${row('Na conta no fim do mês',r=>r.acc,'ac')}${row('Pode gastar no mês',r=>r.liv)}</tbody></table></div>
+    <p class="fp-note">Em ${gd}: ${brl0(X.end)} na conta, menos ${brl0(X.pending)} de faturas que ainda vencem, dá <b>${brl0(X.end-X.pending)} livres</b>. As faturas já incluem as parcelas que vão cair e o "pode gastar" de cada dia.</p>
+    ${pj?`<details class="fr-d"><summary>Ver impostos e o que fica na empresa</summary><div class="fp-tw"><table class="fp-t">${hd}<tbody>
+      ${row('Nota da empresa',s('gross'))+row(`Simples (${String(P.pj.simples).replace('.',',')}%)`,r=>-s('das')(r))+row('INSS do pró-labore',r=>-s('inss')(r))+row('Contador (fica na empresa)',r=>-s('keep')(r))}
+      </tbody></table></div>
+      </details>`:''}</section>`;
 }
 /* ===== Caixa pelo ciclo real dos cartões ===== */
 function finCards(){
@@ -1179,16 +1179,19 @@ function finCashPlan(c){
   // fatura atual = o que o banco diz que está usado no cartão, menos as parcelas com data futura; parcelas futuras vão cada uma pra sua fatura
   cards.forEach(k=>{const used=Math.max(k.bal||0,(k.limit!=null&&k.avail!=null)?k.limit-k.avail:0);let futSum=0;
     FIN.tx.forEach(x=>{if(x.acc!==k.id||x.date<=t||x.v>=0||finCat(x.cat)[4]==='ignore')return;futSum+=-x.v;add(k,finDueOf(k,x.date),-x.v)});
-    // se o cartão já fechou e ainda não venceu, a fatura atual é a que vence agora (as poucas compras depois do fechamento entram junto, por segurança)
+    // fechou e ainda não venceu: o que foi lançado depois do fechamento (compra nova ou parcela) é da fatura seguinte; o resto é a que vence agora
     const dd=new Date(t+'T12:00:00');const prevClose=new Date(dd.getFullYear(),dd.getMonth()-(dd.getDate()>k.closeDay?0:1),k.closeDay,12);const dueClosed=finDueOf(k,dstr(prevClose));
-    add(k,dueClosed>=t?dueClosed:finDueOf(k,t),Math.max(0,used-futSum))});
+    const cur=Math.max(0,used-futSum),pc=dstr(prevClose);let after=0;
+    if(dueClosed>=t)FIN.tx.forEach(x=>{if(x.acc===k.id&&x.date>pc&&x.date<=t&&finCat(x.cat)[4]!=='ignore')after-=x.v});
+    after=Math.max(0,Math.min(cur,after));
+    if(dueClosed>=t)add(k,dueClosed,cur-after);add(k,finDueOf(k,t),dueClosed>=t?after:cur)});
   // gasto novo previsto (pode gastar por dia), no cartão mais usado
   if(main){const d=new Date(t+'T12:00:00'),g=new Date(goal+'T12:00:00');for(;d<g;d.setDate(d.getDate()+1))add(main,finDueOf(main,dstr(d)),Math.max(0,c.perDay))}
   // meses
   const have=c.pos.cash+c.pos.inv;let acc=have;const rows=[];
   for(let m=t.slice(0,7);m<=goal.slice(0,7);m=finMAdd(m,1)){
     const sd=m+'-'+String(payDay).padStart(2,'0');let inc=0;
-    let sp=null;if(sd>=t&&sd<goal){sp=finSplit(P,m);inc=sp.net;if(m===t.slice(0,7)){const got=finMonth(m).inc;if(got>=inc*0.8){inc=0;sp=null}else if(got>0){inc-=got;if(got>=100)sp=null}}}
+    let sp=null;if((sd>=t||(m===t.slice(0,7)&&+t.slice(8)<=payDay+3))&&sd<goal){sp=finSplit(P,m);inc=sp.net;if(m===t.slice(0,7)){const got=finMonth(m).inc;if(got>=inc*0.8){inc=0;sp=null}else if(got>0){inc-=got;if(got>=100)sp=null}}}
     const byCard={};let bill=0;Object.entries(out).forEach(([due,o])=>{if(due.slice(0,7)!==m||due>=goal)return;Object.entries(o).forEach(([id,v])=>{byCard[id]=(byCard[id]||0)+v;bill+=v})});
     const owe=finOwe(P).filter(o=>o.m===m||(m===t.slice(0,7)&&o.m<m)).reduce((a,o)=>a+o.v,0);const sob=inc-bill-owe;acc+=sob;
     const r0=c.rows.find(r=>r.m===m);rows.push({m,inc,sp,owe,byCard,bill,sob,acc,liv:r0?Math.max(0,r0.budget):0});
