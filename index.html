@@ -922,6 +922,19 @@ const finAuto=p=>{const s=String(p||'').toLowerCase();return(FIN_CATS.find(c=>c[
 const finNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const FIN_SELF_RE=/\bwise\b|convert|conversao|cambio|conta investimento|conta digital|mesma titularidade|pagamento de fatura|pagto lcto|pagamento para banco|pagamento fatura|transferencia entre contas/;
 function finIsSelf(t){if(t.bank==='Wise'&&t.v>0)return true;const d=finNorm(t.desc+' '+t.merch);if(FIN_SELF_RE.test(d))return true;const names=String((db.settings||{}).finSelf||'').split(/[,;\n]/).map(finNorm).map(x=>x.trim()).filter(x=>x.length>4);return names.some(n=>d.includes(n))}
+const FIN_PJ='Inter Empresas';
+const FIN_TAX_RE=/simples nacional|\bdas\b|\bdarf\b|receita federal|\binss\b|\bgps\b|imposto|tribut/;
+const finIsTax=t=>t.cat==='Impostos'||FIN_TAX_RE.test(finNorm(t.desc+' '+t.merch));
+// Conta da empresa: do que entrou de nota, separa o imposto ainda não pago e o que fica na empresa. O resto é dela.
+function finPjPos(){
+  const P=((db.settings||{}).finPlan||{}),j=P.pj||{};const bal=FIN.accounts.filter(a=>a.bank===FIN_PJ&&a.type!=='CREDIT').reduce((s,a)=>s+a.bal,0);
+  const tdy=today();const by={};let paid=0,other=0;
+  FIN.tx.forEach(t=>{if(t.bank!==FIN_PJ||t.date>tdy||finCat(t.cat)[4]==='ignore'||finCat(t.cat)[4]==='invest'||!j.from||t.date.slice(0,7)<j.from)return;if(t.v>0)by[t.date.slice(0,7)]=(by[t.date.slice(0,7)]||0)+t.v;else if(finIsTax(t))paid-=t.v;else other-=t.v});
+  let tax=0,keep=0;Object.values(by).forEach(g=>{const x=finPjCut(j,g);tax+=x.das+x.inss;keep+=x.keep});
+  tax=Math.max(0,Math.min(bal,tax-paid));keep=Math.max(0,Math.min(bal-tax,keep-other));
+  return{bal,tax,keep,free:bal-tax-keep};
+}
+function finPjCut(j,g){const das=g*(+j.simples||0)/100,inss=Math.min(+j.prolabore||0,g)*(+j.inss||0)/100;return{das,inss,keep:Math.min(+j.keep||0,Math.max(0,g-das-inss))}}
 function finPrep(j,demo){
   const tx=(j.tx||[]).map(t=>({id:String(t.id),date:String(t.data).slice(0,10),desc:String(t['descrição']||''),v:Number(t.valor)||0,acc:t.conta_id,accName:t.conta,bank:t.banco,pcat:t.categoria_pluggy,cat:t.categoria&&finCat(t.categoria)[0]===t.categoria?t.categoria:finAuto(t.categoria_pluggy),manual:!!t.categoria,parc:(()=>{const x=String(t.parcela||'');const d=x.match(/^\d{4}-(\d{2})-(\d{2})/);return d?(+d[2])+'/'+(+d[1]):x})(),merch:t.estabelecimento||'',note:t.nota||''}))
     .sort((a,b)=>b.date.localeCompare(a.date));
@@ -941,7 +954,7 @@ function finPrep(j,demo){
   [[a=>!isFree(a),b=>!isFree(b)],[a=>isFree(a),()=>true],[()=>true,b=>isFree(b)]].forEach(([fo,fi])=>{
     pool.filter(t=>t.v<0&&!used.has(t.id)&&fo(t)).forEach(o=>{const m=pool.find(i=>!used.has(i.id)&&i.v>0&&fi(i)&&i.acc!==o.acc&&Math.abs(i.v+o.v)<0.005&&dd(i.date,o.date)<=1);if(m){used.add(m.id);used.add(o.id);m.cat='Entre contas';o.cat='Entre contas'}})});
   tx.forEach(t=>{if(!t.manual&&t.v>0&&/salario|pro ?labore|folha de pagamento/.test(finNorm(t.desc)))t.cat='Renda'});
-  const pj=((db.settings||{}).finPlan||{}).pj;if(pj&&pj.from){const nm=finNorm(pj.name||'').trim();tx.forEach(t=>{if(t.manual||t.v<=0||used.has(t.id)||t.date.slice(0,7)<pj.from)return;const d=finNorm(t.desc+' '+t.merch);if((nm.length>2&&d.includes(nm))||/distribuicao de lucro|\bajg\b/.test(d))t.cat='Renda'})}
+  const pj=((db.settings||{}).finPlan||{}).pj;if(pj&&pj.from){const on=tx.some(t=>t.bank===FIN_PJ)||(j.accounts||[]).some(a=>a.banco===FIN_PJ);const nm=finNorm(pj.name||'').trim();tx.forEach(t=>{if(t.manual||t.v<=0||used.has(t.id)||t.date.slice(0,7)<pj.from)return;if(t.bank===FIN_PJ){if(finCat(t.cat)[4]!=='ignore'&&finCat(t.cat)[4]!=='invest')t.cat='Renda';return}const d=finNorm(t.desc+' '+t.merch);if((nm.length>2&&d.includes(nm))||/distribuicao de lucro|\bajg\b/.test(d))t.cat=on?'Entre contas':'Renda'})}
   const rules=(db.settings||{}).finRules||{};tx.forEach(t=>{if(t.manual||finCat(t.cat)[4]==='ignore')return;const r=rules[finKey(t)];if(r)t.cat=r});
   const accounts=(j.accounts||[]).map(a=>({id:a.id,bank:a.banco,name:a.nome,type:a.tipo,sub:a.subtipo,bal:Number(a.saldo)||0,limit:a.limite===''?null:Number(a.limite),avail:a['limite_disponível']===''?null:Number(a['limite_disponível']),due:a.vencimento||'',upd:a.atualizado}));
   return{tx,accounts,lastSync:j.lastSync||'',demo:!!demo};
@@ -960,14 +973,16 @@ function finDemoOff(){FIN=null;finErr='';render()}
 
 /* números de um mês */
 function finMonth(m,upTo){
-  const r={inc:0,out:0,inv:0,cats:{},tx:[]};
+  const r={inc:0,out:0,inv:0,cats:{},tx:[]};let pjG=0;const pj=((db.settings||{}).finPlan||{}).pj;
   const tdy=today();for(const t of FIN.tx){if(t.date.slice(0,7)!==m||t.date>tdy)continue;if(upTo&&+t.date.slice(8)>upTo)continue;r.tx.push(t);
     const c=finCat(t.cat);const k=c[4];
     if(k==='ignore')continue;
     if(k==='invest'){r.inv-=t.v;continue}
+    if(t.bank===FIN_PJ){if(t.v>0){r.inc+=t.v;pjG+=t.v}continue} // gasto da empresa (imposto, contador) não é gasto pessoal
     if(t.v>0&&(k==='income'||t.cat==='Pix e transferências'||t.cat==='Outros')){r.inc+=t.v;continue}
     r.cats[t.cat]=(r.cats[t.cat]||0)-t.v; r.out-=t.v; // compra soma, estorno desconta
   }
+  if(pjG&&pj&&pj.from&&m>=pj.from){const x=finPjCut(pj,pjG);r.inc-=x.das+x.inss+x.keep} // renda = o que sobra pra ela
   return r;
 }
 function finRecurring(m){
@@ -1021,7 +1036,8 @@ function wsFinancas(){
     return `<div class="fin-cat ${ui.finCat===c?'on':''}" onclick="ui.finCat=ui.finCat==='${c}'?'':'${c}';render();setTimeout(()=>$('#fin-tx')?.scrollIntoView({behavior:'smooth',block:'start'}),30)"><span class="fin-ci">${C[1]}</span><span class="fin-cn">${esc(c)}</span><span class="fin-bar"><i style="width:${v/maxC*100}%;background:${C[2]}"></i></span><b>${brl0(v)}</b><small>${cur.out?Math.round(v/cur.out*100):0}%${avg?` · média ${brl0(avg)}`:''}</small></div>`}).join('')||'<div class="empty">Sem gastos neste mês.</div>'}</section>`;
   const hist=[5,4,3,2,1,0].map(i=>finMAdd(m,-i)).filter(x=>months.includes(x)).map(x=>({m:x,...finMonth(x)}));const hMax=Math.max(1,...hist.map(h=>Math.max(h.inc,h.out)));
   const histBox=`<section class="box"><h3>Últimos meses <span class="c"><i class="fin-lg in"></i>entradas <i class="fin-lg out"></i>gastos</span></h3><div class="fin-hist">${hist.map(h=>`<div class="fin-hc ${h.m===m?'on':''}" onclick="ui.finMonth='${h.m}';saveUI();render()" title="${finMLabel(h.m,true)}: entradas ${brl0(h.inc)}, gastos ${brl0(h.out)}"><div class="fin-hb"><i class="in" style="height:${h.inc/hMax*100}%"></i><i class="out" style="height:${h.out/hMax*100}%"></i></div><small>${finMLabel(h.m)}</small></div>`).join('')}</div></section>`;
-  const accBox=`<section class="box"><h3>Contas e cartões</h3>${invs.length?`<div class="fin-acc"><span class="grow"><b>Investimentos</b> <span class="mut">${[...new Set(invs.map(a=>a.bank))].join(', ')}</span></span><b>${brl(invs.reduce((a,x)=>a+x.bal,0))}</b></div>`:''}${bank.map(a=>`<div class="fin-acc"><span class="grow"><b>${esc(a.bank)}</b> <span class="mut">${esc(a.name)}</span></span><b class="${a.bal<0?'neg':''}">${brl(a.bal)}</b></div>`).join('')}
+  const wise=bank.filter(a=>a.bank==='Wise');
+  const accBox=`<section class="box"><h3>Contas e cartões</h3>${invs.length?`<div class="fin-acc"><span class="grow"><b>Investimentos</b> <span class="mut">${[...new Set(invs.map(a=>a.bank))].join(', ')}</span></span><b>${brl(invs.reduce((a,x)=>a+x.bal,0))}</b></div>`:''}${wise.length?`<div class="fin-acc"><span class="grow"><b>Wise</b> <span class="mut">${wise.length} moedas, em reais</span></span><b>${brl(wise.reduce((a,x)=>a+x.bal,0))}</b></div>`:''}${bank.filter(a=>a.bank!=='Wise').map(a=>`<div class="fin-acc"><span class="grow"><b>${esc(a.bank)}</b> <span class="mut">${esc(a.name)}</span></span><b class="${a.bal<0?'neg':''}">${brl(a.bal)}</b></div>`).join('')}
     ${cards.map(a=>{const used=a.limit?Math.min(100,a.bal/a.limit*100):0;return `<div class="fin-acc card"><span class="grow"><b>${esc(a.bank)}</b> <span class="mut">${esc(a.name)}${a.due?' · vence '+fmtDate(a.due):''}</span>${a.limit?`<span class="fin-lim"><i style="width:${used}%" class="${used>70?'hi':''}"></i></span><small class="mut">${Math.round(used)}% do limite de ${brl0(a.limit)}</small>`:''}</span><b>${brl(a.bal)}</b></div>`}).join('')}
     ${!FIN.accounts.length?'<div class="empty">Nenhuma conta ainda.</div>':''}</section>`;
   const tab=FIN.demo?'gastos':['resumo','gastos','meses'].includes(ui.finTab)?ui.finTab:'resumo';
@@ -1045,17 +1061,18 @@ function wsFinancas(){
 // Gastar mais hoje diminui o que sobra pros próximos dias; gastar menos aumenta. Não precisa controlar nada à mão.
 const finPlanCfg=()=>{const st=db.settings||(db.settings={});return st.finPlan||null};
 function finPosition(){
-  const A=FIN.accounts;const cash=A.filter(a=>a.type==='BANK').reduce((s,a)=>s+a.bal,0);
-  const inv=A.filter(a=>a.type==='INVESTMENT').reduce((s,a)=>s+a.bal,0);
+  const A=FIN.accounts;const pj=finPjPos();const cash=A.filter(a=>a.type==='BANK'&&a.bank!=='Wise'&&a.bank!==FIN_PJ).reduce((s,a)=>s+a.bal,0)+pj.free;
+  const wise=A.filter(a=>a.type==='BANK'&&a.bank==='Wise').reduce((s,a)=>s+a.bal,0);
+  const inv=A.filter(a=>a.type==='INVESTMENT'&&a.bank!==FIN_PJ).reduce((s,a)=>s+a.bal,0)+wise; // Wise é reserva da viagem: conta como guardado
   // cartão: o limite usado já inclui as parcelas futuras; se não tiver limite, usa o saldo
   const card=A.filter(a=>a.type==='CREDIT').reduce((s,a)=>s+Math.max(a.bal,(a.limit!=null&&a.avail!=null)?a.limit-a.avail:0),0);
-  return{cash,inv,card,net:cash+inv-card};
+  return{cash,inv,wise,pj,card,net:cash+inv-card};
 }
 function finGrossFor(P,m){return P.income&&P.income[m]!=null?Number(P.income[m]):Number(P.incomeDefault||0)}
 // Renda pelo CNPJ: da nota saem o Simples, o INSS do pró-labore e o que fica na empresa. O imposto é separado no mês em que a nota entra
 // (a guia vence no mês seguinte), então o plano nunca conta com ele.
 function finSplit(P,m){const gross=finGrossFor(P,m),j=P.pj;if(!j||!j.from||m<j.from||!gross)return{gross,das:0,inss:0,keep:0,net:gross,pj:false};
-  const das=gross*(+j.simples||0)/100,inss=Math.min(+j.prolabore||0,gross)*(+j.inss||0)/100,keep=Math.min(+j.keep||0,Math.max(0,gross-das-inss));
+  const{das,inss,keep}=finPjCut(j,gross);
   return{gross,das,inss,keep,net:gross-das-inss-keep,pj:true}}
 function finIncomeFor(P,m){return finSplit(P,m).net}
 function finPlanCalc(){
@@ -1108,7 +1125,7 @@ function finResumo(){
   const ln=(a,b,v,cls)=>`<div class="fr-r ${cls||''}"><span>${a}${b?`<small>${b}</small>`:''}</span><b>${v}</b></div>`;
   const have=c.pos.cash+c.pos.inv;
   const flow=`<section class="box"><h3>Como termina ${mes}</h3>
-    ${ln('Tenho hoje',`conta ${brl0(c.pos.cash)} + investimentos ${brl0(c.pos.inv)}`,brl0(have))}
+    ${ln('Tenho hoje',`conta ${brl0(c.pos.cash)} + guardado ${brl0(c.pos.inv)}`+(c.pos.pj.tax+c.pos.pj.keep>=1?` · fora ${brl0(c.pos.pj.tax+c.pos.pj.keep)} separados na empresa`:''),brl0(have))}
     ${r.inc?ln(`Salário dia ${P.payDay||10}`,r.sp&&r.sp.pj?'já sem imposto':'','+ '+brl0(r.inc),'in'):''}
     ${X.cards.filter(k=>r.byCard[k.id]>=1).sort((a,b)=>a.dueDay-b.dueDay).map(k=>ln(`Fatura ${esc(k.bank)}`,dues(k.id).map(d=>'vence '+fmtDate(d)).join(', '),'− '+brl0(r.byCard[k.id]),'out')).join('')}
     ${ln(`Na conta em ${dm(eom)}`,'',brl0(r.acc),'tot'+(r.acc<0?' out':''))}</section>`;
@@ -1166,7 +1183,7 @@ function finCashPlan(c){
   const have=c.pos.cash+c.pos.inv;let acc=have;const rows=[];
   for(let m=t.slice(0,7);m<=goal.slice(0,7);m=finMAdd(m,1)){
     const sd=m+'-'+String(payDay).padStart(2,'0');let inc=0;
-    let sp=null;if(sd>=t&&sd<goal){sp=finSplit(P,m);inc=sp.net;if(m===t.slice(0,7)){const got=finMonth(m).inc;if(got>=inc*0.8){inc=0;sp=null}else if(got>0){inc-=got;sp=null}}}
+    let sp=null;if(sd>=t&&sd<goal){sp=finSplit(P,m);inc=sp.net;if(m===t.slice(0,7)){const got=finMonth(m).inc;if(got>=inc*0.8){inc=0;sp=null}else if(got>0){inc-=got;if(got>=100)sp=null}}}
     const byCard={};let bill=0;Object.entries(out).forEach(([due,o])=>{if(due.slice(0,7)!==m||due>=goal)return;Object.entries(o).forEach(([id,v])=>{byCard[id]=(byCard[id]||0)+v;bill+=v})});
     const sob=inc-bill;acc+=sob;
     const r0=c.rows.find(r=>r.m===m);rows.push({m,inc,sp,byCard,bill,sob,acc,liv:r0?Math.max(0,r0.budget):0});
