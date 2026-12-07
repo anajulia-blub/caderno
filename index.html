@@ -958,7 +958,8 @@ function finPrep(j,demo){
   const pj=((db.settings||{}).finPlan||{}).pj;if(pj&&pj.from){const on=tx.some(t=>t.bank===FIN_PJ)||(j.accounts||[]).some(a=>a.banco===FIN_PJ);const nm=finNorm(pj.name||'').trim();tx.forEach(t=>{if(t.manual||t.v<=0||used.has(t.id)||t.date.slice(0,7)<pj.from)return;if(t.bank===FIN_PJ){if(finCat(t.cat)[4]!=='ignore'&&finCat(t.cat)[4]!=='invest')t.cat='Renda';return}const d=finNorm(t.desc+' '+t.merch);if((nm.length>2&&d.includes(nm))||/distribuicao de lucro|\bajg\b/.test(d))t.cat=on?'Entre contas':'Renda'})}
   const rules=(db.settings||{}).finRules||{};tx.forEach(t=>{if(t.manual||finCat(t.cat)[4]==='ignore')return;const r=rules[finKey(t)];if(r)t.cat=r});
   const accounts=(j.accounts||[]).map(a=>({id:a.id,bank:a.banco,name:a.nome,type:a.tipo,sub:a.subtipo,bal:Number(a.saldo)||0,limit:a.limite===''?null:Number(a.limite),avail:a['limite_disponível']===''?null:Number(a['limite_disponível']),due:a.vencimento||'',upd:a.atualizado}));
-  return{tx,accounts,lastSync:j.lastSync||'',demo:!!demo};
+  const bills=(j.bills||[]).map(b=>({acc:b.conta_id,due:String(b.vencimento||'').slice(0,10),v:Number(b.valor)||0}));
+  return{tx,accounts,bills,lastSync:j.lastSync||'',demo:!!demo};
 }
 async function finCall(p){const b=finBridge();const r=await fetch(b.finUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...p,key:b.finKey})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
 async function finLoad(){if(finBusy||!finBridge())return;finBusy=true;finErr='';render();try{FIN=finPrep(await finCall({action:'fin'}))}catch(e){finErr=e.message}finBusy=false;render()}
@@ -1183,6 +1184,9 @@ function finCashPlan(c){
     const dd=new Date(t+'T12:00:00');const prevClose=new Date(dd.getFullYear(),dd.getMonth()-(dd.getDate()>k.closeDay?0:1),k.closeDay,12);const dueClosed=finDueOf(k,dstr(prevClose));
     const cur=Math.max(0,used-futSum),pc=dstr(prevClose);let after=0;
     if(dueClosed>=t)FIN.tx.forEach(x=>{if(x.acc===k.id&&x.date>pc&&x.date<=t&&finCat(x.cat)[4]!=='ignore')after-=x.v});
+    // se o banco já informa a fatura fechada, vale o valor dela (menos o que já foi pago depois do fechamento); o resto é da seguinte
+    const bl=dueClosed>=t&&(FIN.bills||[]).find(b=>b.acc===k.id&&b.v>0&&Math.abs(new Date(b.due)-new Date(dueClosed))/864e5<=4);
+    if(bl){let paid=0;FIN.tx.forEach(x=>{if(x.acc===k.id&&x.v>0&&x.date>pc&&x.date<=t&&finCat(x.cat)[4]==='ignore')paid+=x.v});after=cur-Math.max(0,bl.v-paid)}
     after=Math.max(0,Math.min(cur,after));
     if(dueClosed>=t)add(k,dueClosed,cur-after);add(k,finDueOf(k,t),dueClosed>=t?after:cur)});
   // gasto novo previsto (pode gastar por dia), no cartão mais usado
