@@ -801,7 +801,7 @@ table.tasks td.selc{width:28px}table.tasks tr.sel td{background:#f3efe7}
 .fp-t th:first-child,.fp-t td:first-child{text-align:left;color:var(--muted);position:sticky;left:0;background:var(--panel)}
 .fp-t th{font-size:12px;color:var(--muted);font-weight:600;text-transform:capitalize}.fp-t th.on{color:#24512f}
 .fp-t td.neg{color:#8c2a1f}.fp-t tr.hl td.liv{color:#24512f;font-weight:700}
-.fp-t tr.sb td{border-top:1px solid var(--line)}.fp-t tr.ac td{font-weight:700;border-bottom:0;background:#f6f8f5}.fp-t tr.ac td:first-child{color:var(--text)}
+.fp-t tr.sub td{font-size:13px;opacity:.8}.fp-t tr.sub td:first-child{padding-left:26px}.fp-t tr.sb td{border-top:1px solid var(--line)}.fp-t tr.ac td{font-weight:700;border-bottom:0;background:#f6f8f5}.fp-t tr.ac td:first-child{color:var(--text)}
 .fp-flow{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:560px}
 .fp-ft{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .fp-l{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}.fp-l span{color:var(--muted)}
@@ -1089,7 +1089,8 @@ function finPlanCalc(){
     if(mm===gm&&Number(P.goalDate.slice(8))<=payDay)add=0;
     fut+=add;rows.push({m:mm,inc:add});
   }
-  const pool=pos.net+fut-Number(P.goal)-finOwe(P).reduce((a,o)=>a+o.v,0);
+  const fixLeft=rows.reduce((a,r)=>a+finFix(P,r.m).reduce((x,f)=>x+f.left,0),0);
+  const pool=pos.net+fut-Number(P.goal)-finOwe(P).reduce((a,o)=>a+o.v,0)-fixLeft;
   const d0=new Date(t+'T12:00:00'),dg=new Date(P.goalDate+'T12:00:00');
   const days=Math.max(1,Math.round((dg-d0)/864e5));
   const perDay=pool/days;
@@ -1099,9 +1100,17 @@ function finPlanCalc(){
   rows.forEach(r=>{const a=new Date(r.m+'-01T12:00:00'),b=new Date(a.getFullYear(),a.getMonth()+1,0,12);const from=r.m===m?d0:a;const to=r.m===gm?new Date(dg-864e5):b;r.days=Math.max(0,Math.round((to-from)/864e5)+1);r.budget=perDay*r.days});
   // gasto novo do mês: tira as parcelas de compras antigas (2/6, 3/6...), que já estavam na conta do cartão
   const mo=finMonth(m);const oldParc=mo.tx.filter(t=>t.v<0&&t.parc&&+t.parc.split('/')[0]>1&&finCat(t.cat)[4]==='out').reduce((a,t)=>a-t.v,0);
-  const spent=Math.max(0,mo.out-oldParc);
+  const fixPaid=finFix(P,m).reduce((a,f)=>a+f.paid,0); // gasto fixo tem linha própria, não conta no ritmo do dia a dia
+  const spent=Math.max(0,mo.out-oldParc-fixPaid);
   return{P,pos,fut,pool,days,perDay,leftDays,monthLeft,rows,spent,oldParc,m};
 }
+// Gastos fixos (P.fix): [{id,n,v,d,match}]. d = dia do mês; match = nome no extrato. Quando o pagamento aparece no banco, sai da previsão sozinho.
+function finFix(P,m){const t=today();return (P.fix||[]).filter(f=>+f.v>0&&m>=t.slice(0,7)&&m+'-'+String(f.d||10).padStart(2,'0')<P.goalDate).map(f=>{
+  const k=finNorm(f.match).trim();let paid=0;if(k)FIN.tx.forEach(x=>{if(x.v<0&&x.date.slice(0,7)===m&&x.date<=t&&x.bank!==FIN_PJ&&['ignore','invest'].indexOf(finCat(x.cat)[4])<0&&finNorm(x.desc+' '+x.merch).includes(k))paid-=x.v});
+  return{...f,paid,left:paid>=f.v*0.8?0:f.v-paid}})}
+// Contabilidade do mês: mensalidade (já separada da nota ou ainda por entrar) + contas avulsas do contador
+function finFixRows(c,r){const keep=(r.sp?r.sp.keep:0)+(r.m===c.m?c.pos.pj.keep:0);const L=[];if(keep+r.owe>=1)L.push(['Contabilidade',keep+r.owe]);r.fix.forEach(f=>{if(f.left>=1)L.push([f.n,f.left])});return L}
+function finFixSet(id,v){const f=(db.settings.finPlan.fix||[]).find(x=>x.id===id);if(f){f.v=v;save();render()}}
 // Contas avulsas a pagar (P.owe): [{id,n,v,m,paid:''|'pj'|'pf'}]. Enquanto não são pagas, saem do plano.
 const finOwe=P=>(P.owe||[]).filter(o=>!o.paid);
 function finOwePaid(id,by){const o=(db.settings.finPlan.owe||[]).find(x=>x.id===id);if(!o)return;o.paid=by;save();render();toast('Marcado como pago')}
@@ -1128,12 +1137,13 @@ function finResumo(){
     ${F.tight&&c.pool>=0?`<small>Limitado pelo que está livre hoje na conta e nos cartões.</small>`:''}</section>`;
   const dues=id=>Object.keys(X.out).filter(d=>d.slice(0,7)===c.m&&X.out[d][id]).sort();
   const ln=(a,b,v,cls)=>`<div class="fr-r ${cls||''}"><span>${a}${b?`<small>${b}</small>`:''}</span><b>${v}</b></div>`;
-  const have=c.pos.cash+c.pos.inv;
+  const have=c.pos.cash+c.pos.inv+c.pos.pj.keep,sk=r.sp?r.sp.keep:0,mens=sk+c.pos.pj.keep,ow=finOwe(P).filter(o=>o.m<=c.m);
   const flow=`<section class="box"><h3>Como termina ${mes}</h3>
-    ${ln('Tenho hoje',`conta ${brl0(c.pos.cash)} + guardado ${brl0(c.pos.inv)}`+(c.pos.pj.tax+c.pos.pj.keep>=1?` · fora ${brl0(c.pos.pj.tax+c.pos.pj.keep)} separados na empresa`:''),brl0(have))}
-    ${r.inc?ln(`Salário dia ${P.payDay||10}`,r.sp&&r.sp.pj?'já sem imposto':'','+ '+brl0(r.inc),'in'):''}
+    ${ln('Tenho hoje',`conta ${brl0(c.pos.cash)} + guardado ${brl0(c.pos.inv)}`+(c.pos.pj.keep>=1?` + contador ${brl0(c.pos.pj.keep)}`:'')+(c.pos.pj.tax>=1?` · fora ${brl0(c.pos.pj.tax)} de imposto separado na empresa`:''),brl0(have))}
+    ${r.inc?ln(`Salário dia ${P.payDay||10}`,r.sp&&r.sp.pj?'já sem imposto':'','+ '+brl0(r.inc+sk),'in'):''}
     ${X.cards.filter(k=>r.byCard[k.id]>=1).sort((a,b)=>a.dueDay-b.dueDay).map(k=>ln(`Fatura ${esc(k.bank)}`,dues(k.id).map(d=>'vence '+fmtDate(d)).join(', '),'− '+brl0(r.byCard[k.id]),'out')).join('')}
-    ${finOwe(P).filter(o=>o.m<=c.m).map(o=>ln(esc(o.n),`paguei: <a onclick="finOwePaid('${o.id}','pj')">pela empresa</a> · <a onclick="finOwePaid('${o.id}','pf')">da minha conta</a>`,'− '+brl0(o.v),'out')).join('')}
+    ${mens+r.owe>=1?ln('Contabilidade',[mens>=1?`mensalidade ${brl0(mens)}`:'',...ow.map(o=>`${esc(o.n)} ${brl0(o.v)}, paguei: <a onclick="finOwePaid('${o.id}','pj')">pela empresa</a> · <a onclick="finOwePaid('${o.id}','pf')">da minha conta</a>`)].filter(Boolean).join(' + '),'− '+brl0(mens+r.owe),'out'):''}
+    ${r.fix.filter(f=>f.left>=1).map(f=>ln(esc(f.n),'gasto fixo','− '+brl0(f.left),'out')).join('')}
     ${ln(`Na conta em ${dm(eom)}`,'',brl0(r.acc),'tot'+(r.acc<0?' out':''))}</section>`;
   const pct=Math.max(0,Math.min(100,c.pos.inv/P.goal*100));
   const meta=`<section class="box"><h3>Meta ${gd}</h3><div class="fr-meta"><b>${brl0(c.pos.inv)}</b><span>de ${brl0(P.goal)}</span></div><div class="fr-bar"><i style="width:${pct}%"></i></div>
@@ -1149,13 +1159,14 @@ function finMeses(){
   const X=finCashPlan(c),gd=fmtDate(P.goalDate),ms=X.rows.filter(r=>r.inc||r.bill>=1);
   const row=(lb,f,cls)=>`<tr class="${cls||''}"><td>${lb}</td>${ms.map(r=>{const v=f(r);return `<td class="${v<0?'neg':''}">${Math.abs(v)>=1?brl0(v):'—'}</td>`}).join('')}</tr>`;
   const hd=`<thead><tr><th></th>${ms.map(r=>`<th class="${r.m===c.m?'on':''}">${finMLabel(r.m)}</th>`).join('')}</tr></thead>`;
+  const fx=[...new Set(ms.flatMap(r=>finFixRows(c,r).map(x=>x[0])))];
   const pj=ms.some(r=>r.sp&&r.sp.pj),s=k=>r=>r.sp?r.sp[k]:0;
   return `<section class="box"><h3>Mês a mês até ${gd} <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=!ui.finPlanEdit;render()">${ui.finPlanEdit?'fechar':'editar plano'}</a></span></h3>
     ${ui.finPlanEdit?finPlanForm(P):''}
-    <div class="fp-tw"><table class="fp-t">${hd}<tbody>${row('Cai pra você',r=>r.inc)}${X.cards.filter(k=>ms.some(r=>r.byCard[k.id]>=1)).map(k=>row(`Fatura ${esc(k.bank)} (dia ${k.dueDay})`,r=>-(r.byCard[k.id]||0))).join('')}${ms.some(r=>r.owe)?row('Contas avulsas',r=>-r.owe):''}${row('Na conta no fim do mês',r=>r.acc,'ac')}${row('Pode gastar no mês',r=>r.liv)}</tbody></table></div>
+    <div class="fp-tw"><table class="fp-t">${hd}<tbody>${row('Salário já sem imposto',r=>r.inc+(r.sp?r.sp.keep:0))}${X.cards.filter(k=>ms.some(r=>r.byCard[k.id]>=1)).map(k=>row(`Fatura ${esc(k.bank)} (dia ${k.dueDay})`,r=>-(r.byCard[k.id]||0))).join('')}${fx.length?row('Gastos fixos',r=>-finFixRows(c,r).reduce((a,x)=>a+x[1],0))+fx.map(n=>row(esc(n),r=>-finFixRows(c,r).filter(x=>x[0]===n).reduce((a,x)=>a+x[1],0),'sub')).join(''):''}${row('Na conta no fim do mês',r=>r.acc,'ac')}${row('Pode gastar no mês',r=>r.liv)}</tbody></table></div>
     <p class="fp-note">Em ${gd}: ${brl0(X.end)} na conta, menos ${brl0(X.pending)} de faturas que ainda vencem, dá <b>${brl0(X.end-X.pending)} livres</b>. As faturas já incluem as parcelas que vão cair e o "pode gastar" de cada dia.</p>
-    ${pj?`<details class="fr-d"><summary>Ver impostos e o que fica na empresa</summary><div class="fp-tw"><table class="fp-t">${hd}<tbody>
-      ${row('Nota da empresa',s('gross'))+row(`Simples (${String(P.pj.simples).replace('.',',')}%)`,r=>-s('das')(r))+row('INSS do pró-labore',r=>-s('inss')(r))+row('Contador (fica na empresa)',r=>-s('keep')(r))}
+    ${pj?`<details class="fr-d"><summary>Ver impostos</summary><div class="fp-tw"><table class="fp-t">${hd}<tbody>
+      ${row('Nota da empresa',s('gross'))+row(`Simples (${String(P.pj.simples).replace('.',',')}%)`,r=>-s('das')(r))+row('INSS do pró-labore',r=>-s('inss')(r))}
       </tbody></table></div>
       </details>`:''}</section>`;
 }
@@ -1197,8 +1208,8 @@ function finCashPlan(c){
     const sd=m+'-'+String(payDay).padStart(2,'0');let inc=0;
     let sp=null;if((sd>=t||(m===t.slice(0,7)&&+t.slice(8)<=payDay+3))&&sd<goal){sp=finSplit(P,m);inc=sp.net;if(m===t.slice(0,7)){const got=finMonth(m).inc;if(got>=inc*0.8){inc=0;sp=null}else if(got>0){inc-=got;if(got>=100)sp=null}}}
     const byCard={};let bill=0;Object.entries(out).forEach(([due,o])=>{if(due.slice(0,7)!==m||due>=goal)return;Object.entries(o).forEach(([id,v])=>{byCard[id]=(byCard[id]||0)+v;bill+=v})});
-    const owe=finOwe(P).filter(o=>o.m===m||(m===t.slice(0,7)&&o.m<m)).reduce((a,o)=>a+o.v,0);const sob=inc-bill-owe;acc+=sob;
-    const r0=c.rows.find(r=>r.m===m);rows.push({m,inc,sp,owe,byCard,bill,sob,acc,liv:r0?Math.max(0,r0.budget):0});
+    const owe=finOwe(P).filter(o=>o.m===m||(m===t.slice(0,7)&&o.m<m)).reduce((a,o)=>a+o.v,0);const fix=finFix(P,m);const sob=inc-bill-owe-fix.reduce((a,f)=>a+f.left,0);acc+=sob;
+    const r0=c.rows.find(r=>r.m===m);rows.push({m,inc,sp,owe,fix,byCard,bill,sob,acc,liv:r0?Math.max(0,r0.budget):0});
   }
   const pending=Object.entries(out).filter(([due])=>due>=goal).reduce((a,[,o])=>a+Object.values(o).reduce((x,y)=>x+y,0),0);
   const next=Object.keys(out).sort()[0];
@@ -1222,7 +1233,8 @@ function finPlanForm(P){
     <label>Simples (%)<input type="number" step="0.1" value="${P.pj.simples}" onchange="finPlanPj('simples',+this.value)"></label>
     <label>Pró-labore (R$)<input type="number" step="0.01" value="${P.pj.prolabore}" onchange="finPlanPj('prolabore',+this.value)"></label>
     <label>INSS do pró-labore (%)<input type="number" step="0.1" value="${P.pj.inss}" onchange="finPlanPj('inss',+this.value)"></label>
-    <label>Fica na empresa (R$/mês)<input type="number" step="0.01" value="${P.pj.keep}" onchange="finPlanPj('keep',+this.value)"></label>`:''}
+    <label>Contabilidade (R$/mês)<input type="number" step="0.01" value="${P.pj.keep}" onchange="finPlanPj('keep',+this.value)"></label>`:''}
+    ${(P.fix||[]).map(f=>`<label>${esc(f.n)} (R$/mês)<input type="number" value="${f.v}" onchange="finFixSet('${f.id}',+this.value)"></label>`).join('')}
     ${(FIN?finCards():[]).map(k=>`<label>${esc(k.bank)}: fecha dia<input type="number" min="1" max="31" value="${k.closeDay}" onchange="finPlanCard('${k.id}','close',+this.value)"></label><label>${esc(k.bank)}: vence dia<input type="number" min="1" max="31" value="${k.dueDay}" onchange="finPlanCard('${k.id}','due',+this.value)"></label>`).join('')}
     ${ms.map(x=>`<label>Renda em ${finMLabel(x)}<input type="number" placeholder="${P.incomeDefault||''}" value="${P.income&&P.income[x]!=null?P.income[x]:''}" onchange="finPlanInc('${x}',this.value)"></label>`).join('')}</div>`;
 }
