@@ -779,6 +779,20 @@ table.tasks td.selc{width:28px}table.tasks tr.sel td{background:#f3efe7}
 .fp-row.on{border-color:#24512f;background:#f4f9f4}
 .fp-tog{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.fp-tog button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);cursor:pointer}.fp-tog button.on{background:#161616;color:#fff;border-color:#161616}
 .fp-note b{color:var(--text)}
+.fp-tog{align-items:center}.fp-tog .sp{flex:1}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}.fr>.box{margin:0}@media(max-width:800px){.fr{grid-template-columns:1fr}}
+.fr-hero{border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;align-items:flex-start;background:#e9f2ea;color:#24512f}
+.fr-hero.warn{background:#fbf1dc;color:#6b4a0c}.fr-hero.bad{background:#fbeceb;color:#8c2a1f}
+.fr-st{font-size:13px;font-weight:600;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+.fr-l{font-size:15px}.fr-n{font-size:56px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
+.fr-two{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}.fr-two div{display:flex;flex-direction:column}.fr-two b{font-size:20px}.fr-two span,.fr-hero small{font-size:13px}.fr-hero small{margin-top:10px}
+.fr-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.fr-r span{display:flex;flex-direction:column}.fr-r small{font-size:12px;color:var(--muted)}.fr-r b{white-space:nowrap}
+.fr-r.in b{color:#24512f}.fr-r.out b{color:#8c2a1f}.fr-r.tot{border:0;font-weight:700}.fr-r.tot b{font-size:22px}
+.fr-meta{display:flex;align-items:baseline;gap:8px}.fr-meta b{font-size:26px}.fr-meta span{color:var(--muted)}
+.fr-bar{height:10px;border-radius:99px;background:#ece8e0;overflow:hidden;margin:10px 0}.fr-bar i{display:block;height:100%;background:#4f7d5c;border-radius:99px}
+.fr-c{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}.fr-c i{height:8px;border-radius:99px;background:#f1ede6;overflow:hidden}.fr-c u{display:block;height:100%}
+.fr-a{display:inline-block;margin-top:8px;font-size:13px;text-decoration:underline;cursor:pointer;color:var(--muted)}
+.fr-d{margin-top:12px}.fr-d summary{cursor:pointer;font-size:13px;color:var(--muted);margin-bottom:8px}
 .fp-dre{margin-top:14px}
 .fp-start{font-size:13px;color:var(--muted);margin-bottom:8px}.fp-start b{color:var(--text)}.fp-start b.neg{color:#c2402f}
 .fp-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -998,8 +1012,7 @@ function wsFinancas(){
     <span class="sp"></span>${FIN.demo?`<span class="pill">Dados de exemplo</span><button class="btn ghost" onclick="finDemoOff()">Sair do exemplo</button>`:`<span class="fin-sync">${FIN.lastSync?'Atualizado '+new Date(FIN.lastSync).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><button class="btn" ${finBusy?'disabled':''} onclick="finSync()">${finBusy?'Atualizando...':'Atualizar agora'}</button>`}
     <button class="btn ghost" title="Copia um resumo do mês pra colar na conversa com a Jaque e a Liz" onclick="finCopy('${m}')">Copiar resumo</button></div>`;
   const kpis=`<div class="fin-kpis">${k(brl0(cur.out),'gastos'+(isNow?' até hoje':''),dOut==null?'':`${dOut>0?'+':''}${dOut}% vs ${isNow?'mesmo dia de ':''}${finMLabel(finMAdd(m,-1))}`,dOut>10?'up':dOut<-10?'down':'')}
-    ${k(brl0(cur.inc),'entradas')}${cur.inc-cur.out>=0?k(brl0(cur.inc-cur.out),'sobrou da renda',cur.inv>0?`${brl0(cur.inv)} foram pra investimento`:''):k(brl0(cur.out-cur.inc),'gastou além da renda',isNow?'conta o que já foi no cartão':'coberto por saldo ou investimento')}
-    ${k(brl0(inBank),'em conta hoje',bank.length+' conta'+(bank.length!==1?'s':''))}${cards.length?k(brl0(onCard),'fatura dos cartões',cards.length+(cards.length>1?' cartões':' cartão')):''}</div>`;
+    ${k(brl0(cur.inc),'entradas')}${cur.inc-cur.out>=0?k(brl0(cur.inc-cur.out),'sobrou da renda',cur.inv>0?`${brl0(cur.inv)} foram pra investimento`:''):k(brl0(cur.out-cur.inc),'gastou além da renda',isNow?'conta o que já foi no cartão':'coberto por saldo ou investimento')}</div>`;
   const ins=finInsights(m,cur,isNow,day);
   const insBox=`<section class="box fin-ins"><h3>O que chama atenção</h3>${ins.length?ins.map(i=>`<div class="fin-i ${i.lv}">${i.t}</div>`).join(''):'<div class="empty">Nada fora do normal neste mês.</div>'}</section>`;
   const cats=Object.entries(cur.cats).filter(([,v])=>v>0.5).sort((a,b)=>b[1]-a[1]);const maxC=cats[0]?cats[0][1]:1;
@@ -1011,6 +1024,8 @@ function wsFinancas(){
   const accBox=`<section class="box"><h3>Contas e cartões</h3>${invs.length?`<div class="fin-acc"><span class="grow"><b>Investimentos</b> <span class="mut">${[...new Set(invs.map(a=>a.bank))].join(', ')}</span></span><b>${brl(invs.reduce((a,x)=>a+x.bal,0))}</b></div>`:''}${bank.map(a=>`<div class="fin-acc"><span class="grow"><b>${esc(a.bank)}</b> <span class="mut">${esc(a.name)}</span></span><b class="${a.bal<0?'neg':''}">${brl(a.bal)}</b></div>`).join('')}
     ${cards.map(a=>{const used=a.limit?Math.min(100,a.bal/a.limit*100):0;return `<div class="fin-acc card"><span class="grow"><b>${esc(a.bank)}</b> <span class="mut">${esc(a.name)}${a.due?' · vence '+fmtDate(a.due):''}</span>${a.limit?`<span class="fin-lim"><i style="width:${used}%" class="${used>70?'hi':''}"></i></span><small class="mut">${Math.round(used)}% do limite de ${brl0(a.limit)}</small>`:''}</span><b>${brl(a.bal)}</b></div>`}).join('')}
     ${!FIN.accounts.length?'<div class="empty">Nenhuma conta ainda.</div>':''}</section>`;
+  const tab=FIN.demo?'gastos':['resumo','gastos','meses'].includes(ui.finTab)?ui.finTab:'resumo';
+  const tabs=FIN.demo?'':`<div class="fp-tog">${[['resumo','Resumo'],['gastos','Gastos'],['meses','Mês a mês']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="finTab('${k}')">${l}</button>`).join('')}<span class="sp"></span>${tab==='gastos'?'':`<span class="fin-sync">${FIN.lastSync?'Atualizado '+new Date(FIN.lastSync).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><button ${finBusy?'disabled':''} onclick="finSync()">${finBusy?'Atualizando...':'Atualizar'}</button>`}</div>`;
   const rec=finRecurring(m);
   const recBox=rec.length?`<section class="box"><h3>Gastos que se repetem <span class="c">${brl0(rec.reduce((a,x)=>a+x.avg,0))}/mês</span></h3>${rec.slice(0,12).map(x=>`<div class="fin-acc"><span class="grow">${esc(x.name)} <span class="mut">${finCat(x.cat)[1]} ${esc(x.cat)}</span></span>${x.now?'':'<span class="pill">ainda não caiu</span>'}<b>${brl(x.avg)}</b></div>`).join('')}</section>`:'';
   const q=(ui.finQ||'').toLowerCase();let list=cur.tx.filter(t=>(!ui.finCat||t.cat===ui.finCat)&&(!q||(t.desc+' '+t.merch+' '+t.accName).toLowerCase().includes(q)));
@@ -1021,7 +1036,7 @@ function wsFinancas(){
     ${list.slice(0,lim).map(t=>{const C=finCat(t.cat);return `<div class="fin-tx ${C[4]==='ignore'?'ign':''}"><span class="fin-d">${t.date.slice(8)}/${t.date.slice(5,7)}</span><span class="grow"><span class="fin-desc">${esc(t.merch||t.desc)}${t.parc?` <span class="pill">${esc(t.parc)}</span>`:''}</span><small class="mut">${esc(t.bank||'')} · ${esc(t.accName||'')}${t.merch&&t.desc&&t.merch!==t.desc?' · '+esc(t.desc):''}</small></span>
       <select class="fin-sel ${t.manual?'man':''}" title="${t.manual?'Categoria escolhida por você':'Categoria automática ('+esc(t.pcat||'sem categoria')+')'}" onchange="finSetCat('${t.id}',this.value)">${opts(t.cat)}</select><b class="${t.v>0?'pos':''}">${t.v>0?'+':''}${brl(t.v)}</b></div>`}).join('')||'<div class="empty">Nada por aqui.</div>'}
     ${list.length>lim?`<button class="btn ghost" onclick="ui.finAll=1;render()">Ver as ${list.length} transações</button>`:''}</section>`;
-  return `<div class="fin">${finErr?`<div class="fin-err">Não consegui falar com a ponte: ${esc(finErr)}</div>`:''}${finPlanBox()}${nav}${kpis}<div class="fin-grid"><div class="fin-col">${insBox}${catBox}${txBox}</div><div class="fin-col">${histBox}${accBox}${recBox}</div></div></div>`;
+  return `<div class="fin">${finErr?`<div class="fin-err">Não consegui falar com a ponte: ${esc(finErr)}</div>`:''}${tabs}${tab==='resumo'?finResumo():tab==='meses'?finMeses():`${nav}${kpis}<div class="fin-grid"><div class="fin-col">${catBox}${txBox}</div><div class="fin-col">${insBox}${histBox}${accBox}${recBox}</div></div>`}</div>`;
 }
 
 /* ===== Plano: quanto ainda posso gastar ===== */
@@ -1042,7 +1057,7 @@ function finGrossFor(P,m){return P.income&&P.income[m]!=null?Number(P.income[m])
 function finSplit(P,m){const gross=finGrossFor(P,m),j=P.pj;if(!j||!j.from||m<j.from||!gross)return{gross,das:0,inss:0,keep:0,net:gross,pj:false};
   const das=gross*(+j.simples||0)/100,inss=Math.min(+j.prolabore||0,gross)*(+j.inss||0)/100,keep=Math.min(+j.keep||0,Math.max(0,gross-das-inss));
   return{gross,das,inss,keep,net:gross-das-inss-keep,pj:true}}
-const finIncomeFor=(P,m)=>finSplit(P,m).net;
+function finIncomeFor(P,m){return finSplit(P,m).net}
 function finPlanCalc(){
   const P=finPlanCfg();if(!P||!P.goal||!P.goalDate)return null;
   const t=today(),m=t.slice(0,7),gm=P.goalDate.slice(0,7);
@@ -1068,62 +1083,58 @@ function finPlanCalc(){
   const spent=Math.max(0,mo.out-oldParc);
   return{P,pos,fut,pool,days,perDay,leftDays,monthLeft,rows,spent,oldParc,m};
 }
-function finPlanBox(){
-  if(FIN.demo)return'';
+function finTab(t){ui.finTab=t;saveUI();render()}
+// O que dá pra gastar de verdade: o ritmo do plano, limitado pelo dinheiro na conta + limite livre dos cartões (investimento é guardado, não entra).
+function finFree(c){
+  const pd=+(c.P.payDay||10),td=new Date(today()+'T12:00:00');let pay=new Date(td.getFullYear(),td.getMonth(),pd,12);if(pay<=td)pay=new Date(td.getFullYear(),td.getMonth()+1,pd,12);
+  const days=Math.max(1,Math.round((pay-td)/864e5));const cash=Math.max(0,c.pos.cash);
+  const cards=FIN.accounts.filter(a=>a.type==='CREDIT').map(a=>({bank:a.bank,free:Math.max(0,a.avail!=null?a.avail:((a.limit||0)-(a.bal||0)))}));
+  const liq=cash+cards.reduce((x,k)=>x+k.free,0);const toPay=Math.max(0,Math.min(liq,c.perDay*days));
+  return{pay,days,cash,cards,liq,toPay,day:toPay/days,tight:liq<c.perDay*days};
+}
+/* Resumo: a situação inteira numa olhada */
+function finResumo(){
   const c=finPlanCalc();
-  if(!c&&ui.finPlanEdit&&finPlanCfg())return `<section class="box fin-plan"><h3>Quanto posso gastar <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=false;render()">fechar</a></span></h3><p class="mut" style="margin:0">Preencha a meta, a data e a renda. O cálculo aparece assim que tiver meta e data.</p>${finPlanForm(finPlanCfg())}</section>`;
-  if(!c)return `<section class="box fin-plan"><h3>Quanto posso gastar</h3><p class="mut" style="margin:0 0 10px">Diga sua meta e quanto vai entrar por mês. A Central calcula, todo dia, quanto você ainda pode gastar no mês sem furar a meta.</p><button class="btn primary" onclick="finPlanEdit()">Montar meu plano</button></section>`;
-  const P=c.P,ok=c.pool>=0;const gd=fmtDate(P.goalDate);
-  const edit=ui.finPlanEdit?finPlanForm(P):'';
-  // O que dá pra gastar DE VERDADE hoje: dinheiro na conta + limite livre dos cartões (investimento não entra, é guardado).
-  const L=(()=>{const cash=Math.max(0,c.pos.cash);const cards=FIN.accounts.filter(a=>a.type==='CREDIT').map(a=>({bank:a.bank,free:Math.max(0,a.avail!=null?a.avail:((a.limit||0)-(a.bal||0)))}));
-    const free=cards.reduce((x,k)=>x+k.free,0);const liq=cash+free;
-    const pd=+(P.payDay||10);const td=new Date(today()+'T12:00:00');let pay=new Date(td.getFullYear(),td.getMonth(),pd,12);if(pay<=td)pay=new Date(td.getFullYear(),td.getMonth()+1,pd,12);
-    const dPay=Math.max(1,Math.round((pay-td)/864e5));const planToPay=c.perDay*dPay;const now=Math.max(0,Math.min(liq,planToPay,c.monthLeft));
-    return{cash,cards,free,liq,pay,dPay,planToPay,now,later:Math.max(0,c.monthLeft-now)}})();
-  const head=ok?`<div class="fp-big"><span>Pode gastar até o salário (dia ${+(P.payDay||10)}/${L.pay.getMonth()+1})</span><b>${brl0(L.now)}</b>
-      <small>${L.liq<L.planToPay?`Limitado pelo que está livre hoje: conta ${brl0(L.cash)}${L.cards.map(k=>` + ${esc(k.bank)} ${brl0(k.free)}`).join('')}`:`${brl0(c.perDay)} por dia nos próximos ${L.dPay} dias · livre hoje: conta ${brl0(L.cash)}${L.cards.map(k=>` + ${esc(k.bank)} ${brl0(k.free)}`).join('')}`}</small>
-      <div class="fp-sub"><span>No mês todo o plano deixa</span><b>${brl0(c.monthLeft)}</b><small>${L.later?`${brl0(L.later)} só depois do salário e das faturas pagas, quando o limite dos cartões volta`:'tudo disponível agora'}</small></div></div>`
-    :`<div class="fp-big bad"><span>Do jeito que está, a meta não fecha</span><b>faltam ${brl0(-c.pool)}</b><small>mesmo sem gastar nada até ${gd}. Vale rever a meta ou a data.</small></div>`;
-  const tbl=`<div class="fp-rows">${c.rows.filter(r=>r.days>0).map(r=>`<div class="fp-row ${r.m===c.m?'on':''}"><span>${finMLabel(r.m)}</span><b>${brl0(Math.max(0,r.budget))}</b><small>${r.inc?'entra '+brl0(r.inc):r.m===c.m?'renda já caiu':'—'}</small></div>`).join('')}</div>`;
-  return `<section class="box fin-plan"><h3>Quanto posso gastar <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=!ui.finPlanEdit;render()">${ui.finPlanEdit?'fechar':'editar plano'}</a></span></h3>
-    <div class="fp-top">${head}<div class="fp-goal"><span>Meta</span><b>${brl0(P.goal)} guardados em ${gd}</b><small>${esc(P.note||'')}</small>
-      <span style="margin-top:8px">Hoje na conta</span><b>${brl0(c.pos.cash+c.pos.inv)}</b><small>contas ${brl0(c.pos.cash)} + investimentos ${brl0(c.pos.inv)}</small>
-      ${(()=>{const nb=finNextBills();return nb?`<span style="margin-top:8px">Próximas faturas</span><b class="neg">${brl0(nb.tot)}</b><small>${nb.parts.join(' · ')} (inclui o que você ainda gastar até fechar)</small>`:''})()}</div></div>
-    ${(()=>{const tdy=today();const fut=FIN.tx.filter(t=>t.date>tdy&&t.v<0);const futP=fut.reduce((a,t)=>a-t.v,0);
-      const bills=Math.max(0,c.pos.card-futP);const have=c.pos.cash+c.pos.inv;let acc=have-bills;const start=acc;
-      const rs=c.rows.filter(r=>r.days>0).map(r=>{const old=fut.filter(t=>t.date.slice(0,7)===r.m).reduce((a,t)=>a-t.v,0);const liv=Math.max(0,r.budget);const sob=r.inc-old-liv;acc+=sob;return{...r,old,liv,sob,acc}});
-      const cell=(v,cls)=>`<td class="${cls||''}">${v}</td>`;const neg=v=>v<0?'neg':'';
-      const view='caixa';
-      // Caixa: a fatura do mês anterior (compras + parcelas) é paga no mês seguinte
-      if(view==='caixa'){
-        const X=finCashPlan(c);const ms=X.rows;
-        const hd=`<thead><tr><th></th>${ms.map(r=>`<th class="${r.m===c.m?'on':''}">${finMLabel(r.m)}</th>`).join('')}</tr></thead>`;
-        const cards=X.cards;
-        return `<div class="fp-dre"><div class="fp-ft">DRE do plano até ${gd} · dinheiro na conta</div>
-        <div class="fp-start">Começa com o que você tem hoje: <b>${brl0(have)}</b> em contas e investimentos · salário dia ${P.payDay||10} · ${cards.map(k=>`${esc(k.bank)} fecha dia ${k.closeDay}, vence dia ${k.dueDay}`).join(' · ')}</div>
-        <div class="fp-tw"><table class="fp-t">${hd}<tbody>
-        ${ms.some(r=>r.sp&&r.sp.pj)?(()=>{const ln=(lb,k)=>ms.some(r=>r.sp&&r.sp[k])?`<tr><td>${lb}</td>${ms.map(r=>cell(r.sp&&r.sp[k]?brl0(-r.sp[k]):'—','neg')).join('')}</tr>`:'';
-          return `<tr><td>Entra na empresa (dia ${P.payDay||10})</td>${ms.map(r=>cell(r.sp?brl0(r.sp.gross):'—')).join('')}</tr>${ln(`− Simples (${String(P.pj.simples).replace('.',',')}%)`,'das')}${ln('− INSS do pró-labore','inss')}${ln('− Fica na empresa','keep')}<tr class="sb"><td>= Cai pra você</td>${ms.map(r=>cell(r.inc?brl0(r.inc):'—')).join('')}</tr>`})()
-        :`<tr><td>Entra (salário dia ${P.payDay||10})</td>${ms.map(r=>cell(r.inc?brl0(r.inc):'—')).join('')}</tr>`}
-        ${cards.map(k=>`<tr><td>− Fatura ${esc(k.bank)} (dia ${k.dueDay})</td>${ms.map(r=>cell(r.byCard[k.id]?brl0(-r.byCard[k.id]):'—','neg')).join('')}</tr>`).join('')}
-        <tr class="sb"><td>= Sobra do mês</td>${ms.map(r=>cell(brl0(r.sob),neg(r.sob))).join('')}</tr>
-        <tr class="ac"><td>Na conta no fim do mês</td>${ms.map(r=>cell(brl0(r.acc),neg(r.acc))).join('')}</tr>
-        <tr class="hl"><td>Pode gastar no mês</td>${ms.map(r=>cell(brl0(r.liv),'liv')).join('')}</tr>
-        </tbody></table></div>
-        <div class="fp-note">As faturas já incluem o que você comprou até agora, as parcelas que vão cair e o "pode gastar" de cada dia, cada um na fatura certa pelo dia de fechamento. Em ${gd} você deve ter uns <b>${brl0(X.end)}</b> na conta. Ainda faltam <b>${brl0(X.pending)}</b> de faturas que vencem depois. Separando isso, sobram <b>${brl0(X.end-X.pending)}</b> livres pra viagem.</div></div>`;
-      }
-      return `<div class="fp-dre"><div class="fp-ft">DRE do plano até ${gd}</div>${tog}
-        <div class="fp-start">Ponto de partida: ${brl0(have)} em contas e investimentos − ${brl0(bills)} das faturas atuais = <b class="${neg(start)}">${brl0(start)}</b></div>
-        <div class="fp-tw"><table class="fp-t">${head}<tbody>
-        <tr><td>Entra (salário)</td>${rs.map(r=>cell(r.inc?brl0(r.inc):'—')).join('')}</tr>
-        <tr><td>− Parcelas antigas</td>${rs.map(r=>cell(r.old?brl0(-r.old):'—','neg')).join('')}</tr>
-        <tr class="hl"><td>− Pode gastar</td>${rs.map(r=>cell(brl0(-r.liv),'liv')).join('')}</tr>
-        <tr class="sb"><td>= Sobra do mês</td>${rs.map(r=>cell(brl0(r.sob),neg(r.sob))).join('')}</tr>
-        <tr class="ac"><td>Guardado no fim do mês</td>${rs.map(r=>cell(brl0(r.acc),neg(r.acc))).join('')}</tr>
-        </tbody></table></div>
-        <div class="fp-note">Aqui cada gasto conta no mês em que você compra, e o guardado já desconta tudo que está no cartão. "Parcelas antigas" são compras já feitas que ainda vão cair.</div></div>`})()}
-    <div class="fp-note">Previsão mantendo o mesmo ritmo por dia. Se gastar menos num mês, o que sobrar vai pros próximos. Compras novas em ${finMLabel(c.m)} até agora: ${brl0(c.spent)}${c.oldParc?` (fora ${brl0(c.oldParc)} de parcelas antigas, que já estavam descontadas)`:''}. As parcelas que ainda vão cair já estão descontadas do valor acima.</div>${edit}</section>`;
+  if(!c)return `<section class="box"><h3>Quanto posso gastar</h3><p class="mut" style="margin:0 0 10px">Diga sua meta e quanto vai entrar por mês. A Central calcula, todo dia, quanto você ainda pode gastar.</p><button class="btn primary" onclick="finPlanEdit()">Montar meu plano</button></section>`;
+  const P=c.P,F=finFree(c),X=finCashPlan(c),r=X.rows[0],t=today(),dom=+t.slice(8),gd=fmtDate(P.goalDate);
+  const dm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+  const eom=new Date(+t.slice(0,4),+t.slice(5,7),0,12);const mes=finMLabel(c.m,true).split(' ')[0];
+  const pace=c.spent/dom,over=pace>c.perDay*1.1;
+  const st=c.pool<0?['bad',`A meta não fecha: faltam ${brl0(-c.pool)}`]:over?['warn',`Acima do ritmo: média de ${brl0(pace)} por dia em ${mes}`]:['ok',`No ritmo: média de ${brl0(pace)} por dia em ${mes}`];
+  const hero=`<section class="fr-hero ${st[0]}"><span class="fr-st">${st[1]}</span><span class="fr-l">Pode gastar hoje</span><b class="fr-n">${brl0(F.day)}</b>
+    <div class="fr-two"><div><b>${brl0(F.toPay)}</b><span>até o salário, ${dm(F.pay)}</span></div><div><b>${brl0(Math.max(0,c.monthLeft))}</b><span>até o fim de ${mes}</span></div></div>
+    ${F.tight&&c.pool>=0?`<small>Limitado pelo que está livre hoje na conta e nos cartões.</small>`:''}</section>`;
+  const dues=id=>Object.keys(X.out).filter(d=>d.slice(0,7)===c.m&&X.out[d][id]).sort();
+  const ln=(a,b,v,cls)=>`<div class="fr-r ${cls||''}"><span>${a}${b?`<small>${b}</small>`:''}</span><b>${v}</b></div>`;
+  const have=c.pos.cash+c.pos.inv;
+  const flow=`<section class="box"><h3>Como termina ${mes}</h3>
+    ${ln('Tenho hoje',`conta ${brl0(c.pos.cash)} + investimentos ${brl0(c.pos.inv)}`,brl0(have))}
+    ${r.inc?ln(`Salário dia ${P.payDay||10}`,r.sp&&r.sp.pj?'já sem imposto':'','+ '+brl0(r.inc),'in'):''}
+    ${X.cards.filter(k=>r.byCard[k.id]>=1).sort((a,b)=>a.dueDay-b.dueDay).map(k=>ln(`Fatura ${esc(k.bank)}`,dues(k.id).map(d=>'vence '+fmtDate(d)).join(', '),'− '+brl0(r.byCard[k.id]),'out')).join('')}
+    ${ln(`Na conta em ${dm(eom)}`,'',brl0(r.acc),'tot'+(r.acc<0?' out':''))}</section>`;
+  const pct=Math.max(0,Math.min(100,c.pos.inv/P.goal*100));
+  const meta=`<section class="box"><h3>Meta ${gd}</h3><div class="fr-meta"><b>${brl0(c.pos.inv)}</b><span>de ${brl0(P.goal)}</span></div><div class="fr-bar"><i style="width:${pct}%"></i></div>
+    <p class="mut">${c.pool>=0?`Gastando até ${brl0(c.perDay)} por dia, você chega.`:'Nesse ritmo não chega. Vale rever a meta ou a data.'}${P.note?`<br>${esc(P.note)}`:''}</p></section>`;
+  const mo=finMonth(c.m);const cats=Object.entries(mo.cats).filter(([,v])=>v>0.5).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const gast=`<section class="box"><h3>Gastos de ${mes} <span class="c">${brl0(mo.out)}</span></h3>${cats.map(([n,v])=>{const C=finCat(n);return `<div class="fr-c"><span>${C[1]} ${esc(n)}</span><i><u style="width:${v/cats[0][1]*100}%;background:${C[2]}"></u></i><b>${brl0(v)}</b></div>`}).join('')||'<div class="empty">Nada ainda.</div>'}<a class="fr-a" onclick="ui.finMonth='${c.m}';finTab('gastos')">Ver todos os gastos</a></section>`;
+  return `<div class="fr">${hero}${flow}${meta}${gast}</div>`;
+}
+/* Mês a mês: 4 linhas; imposto e cartões ficam no detalhe */
+function finMeses(){
+  const c=finPlanCalc();const P=finPlanCfg();
+  if(!c)return P?`<section class="box"><h3>Meu plano</h3><p class="mut" style="margin:0">Preencha a meta, a data e a renda.</p>${finPlanForm(P)}</section>`:finResumo();
+  const X=finCashPlan(c),gd=fmtDate(P.goalDate),ms=X.rows.filter(r=>r.inc||r.bill>=1);
+  const row=(lb,f,cls)=>`<tr class="${cls||''}"><td>${lb}</td>${ms.map(r=>{const v=f(r);return `<td class="${v<0?'neg':''}">${Math.abs(v)>=1?brl0(v):'—'}</td>`}).join('')}</tr>`;
+  const hd=`<thead><tr><th></th>${ms.map(r=>`<th class="${r.m===c.m?'on':''}">${finMLabel(r.m)}</th>`).join('')}</tr></thead>`;
+  const pj=ms.some(r=>r.sp&&r.sp.pj),s=k=>r=>r.sp?r.sp[k]:0;
+  return `<section class="box"><h3>Mês a mês até ${gd} <span class="c"><a style="cursor:pointer;text-decoration:underline" onclick="ui.finPlanEdit=!ui.finPlanEdit;render()">${ui.finPlanEdit?'fechar':'editar plano'}</a></span></h3>
+    ${ui.finPlanEdit?finPlanForm(P):''}
+    <div class="fp-tw"><table class="fp-t">${hd}<tbody>${row('Cai pra você',r=>r.inc)}${row('Faturas dos cartões',r=>-r.bill)}${row('Na conta no fim do mês',r=>r.acc,'ac')}${row('Pode gastar no mês',r=>r.liv)}</tbody></table></div>
+    <p class="fp-note">Em ${gd}: ${brl0(X.end)} na conta, menos ${brl0(X.pending)} de faturas que ainda vencem, dá <b>${brl0(X.end-X.pending)} livres</b>.</p>
+    <details class="fr-d"><summary>Ver ${pj?'impostos e ':''}cada cartão</summary><div class="fp-tw"><table class="fp-t">${hd}<tbody>
+      ${pj?row('Nota da empresa',s('gross'))+row(`Simples (${String(P.pj.simples).replace('.',',')}%)`,r=>-s('das')(r))+row('INSS do pró-labore',r=>-s('inss')(r))+row('Fica na empresa',r=>-s('keep')(r)):''}
+      ${X.cards.filter(k=>ms.some(r=>r.byCard[k.id]>=1)).map(k=>row(`Fatura ${esc(k.bank)} (fecha ${k.closeDay}, vence ${k.dueDay})`,r=>-(r.byCard[k.id]||0))).join('')}</tbody></table></div>
+      <p class="fp-note">As faturas já incluem as parcelas que vão cair e o "pode gastar" de cada dia.</p></details></section>`;
 }
 /* ===== Caixa pelo ciclo real dos cartões ===== */
 function finCards(){
@@ -1186,7 +1197,7 @@ function finPlanForm(P){
     ${(FIN?finCards():[]).map(k=>`<label>${esc(k.bank)}: fecha dia<input type="number" min="1" max="31" value="${k.closeDay}" onchange="finPlanCard('${k.id}','close',+this.value)"></label><label>${esc(k.bank)}: vence dia<input type="number" min="1" max="31" value="${k.dueDay}" onchange="finPlanCard('${k.id}','due',+this.value)"></label>`).join('')}
     ${ms.map(x=>`<label>Renda em ${finMLabel(x)}<input type="number" placeholder="${P.incomeDefault||''}" value="${P.income&&P.income[x]!=null?P.income[x]:''}" onchange="finPlanInc('${x}',this.value)"></label>`).join('')}</div>`;
 }
-function finPlanEdit(){const st=db.settings||(db.settings={});if(!st.finPlan){const d=new Date();d.setMonth(d.getMonth()+4);st.finPlan={goal:0,goalDate:dstr(d),incomeDefault:0,payDay:10,income:{}};save()}ui.finPlanEdit=true;render()}
+function finPlanEdit(){const st=db.settings||(db.settings={});if(!st.finPlan){const d=new Date();d.setMonth(d.getMonth()+4);st.finPlan={goal:0,goalDate:dstr(d),incomeDefault:0,payDay:10,income:{}};save()}ui.finPlanEdit=true;finTab('meses')}
 function finPlanCard(id,f,v){const P=db.settings.finPlan;P.cards=P.cards||{};P.cards[id]=P.cards[id]||{};P.cards[id][f]=v;save();render()}
 function finPlanPj(k,v){const P=db.settings.finPlan;P.pj=Object.assign({simples:6,prolabore:0,inss:11,keep:0},P.pj||{});P.pj[k]=v;save();render()}
 function finPlanSet(k,v){db.settings.finPlan[k]=v;save();render()}
