@@ -559,6 +559,11 @@ table.tasks td.selc{width:28px}table.tasks tr.sel td{background:#f3efe7}
 .hb-bar i{position:absolute;left:0;top:0;bottom:0;background:#161616;border-radius:999px}
 .hb-bar b{position:absolute;top:-3px;width:2px;height:12px;background:var(--red);margin-left:-1px}
 .hb-sub{font-size:12px;color:var(--muted);margin-top:6px}
+.box.tr{margin-bottom:18px;max-width:none}.tr h3 .c{display:flex;align-items:center;gap:6px}.tr-re{width:26px;height:26px;font-size:14px}.tr-err{color:var(--red)}
+.tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.tr-grid .hb-row{border-bottom:0}
+@media(max-width:700px){.tr-grid{grid-template-columns:1fr}}
+.tr-dots{display:flex;gap:6px;margin-top:8px}.tr-dots span{width:22px;height:22px;border-radius:50%;border:1px solid #e2ddd4;font-size:10px;display:grid;place-items:center;color:var(--muted)}
+.tr-dots span.on{background:#161616;border-color:#161616;color:#fff}.tr-dots span.hj{box-shadow:0 0 0 2px #fff,0 0 0 3px #161616}
 .hb-wsum{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px}.hb-wsum div{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--muted)}.hb-wsum b{font-size:16px;color:var(--text);font-weight:600}
 .hb-week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px}
 .hb-col{background:var(--panel);border:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:6px;min-height:160px}
@@ -1676,6 +1681,7 @@ function viewHabits(embedded){
       ${[['ok','O que funcionou essa semana?'],['stuck','O que travou?'],['change','O que eu corto ou mudo?']].map(([k,q])=>`<label class="hb-q">${q}<textarea oninput="habRev('${wk}','${k}',this.value)">${esc(R[k]||'')}</textarea></label>`).join('')}
     </section><section class="box"><h3><span>Texto pra mandar</span></h3><textarea id="hbprompt" class="hb-prompt" readonly>${esc(habPrompt(wk))}</textarea><button class="pillbtn" style="margin-top:10px" onclick="navigator.clipboard.writeText($('#hbprompt').value).then(()=>toast('Copiado'))">Copiar</button></section></div>`;
   }
+  if(tab==='hoje'||tab==='semana')body=trBox()+body;
   if(embedded)return `<div class="hb">${tabs}<div style="height:18px"></div>${body}</div>`;
   return `<div class="wrap wide calm hb"><h1 class="title">Hábitos</h1><div class="meta" style="margin-bottom:16px">O que você quer manter e o que quer trazer de volta, um dia de cada vez.</div>${tabs}<div style="height:18px"></div>${body}</div>`;
 }
@@ -1692,6 +1698,54 @@ function habPrompt(wk){const t=today();const z=habAdd(wk,6);const R=H().reviews[
   L.push('','O que funcionou: '+(R.ok||'').trim(),'O que travou: '+(R.stuck||'').trim(),'O que quero cortar ou mudar: '+(R.change||'').trim(),'',
     'Olhando minha agenda da semana que vem, me ajuda a ajustar: o que muda de dia ou horário, o que vale cortar e qual hábito priorizar. Se quiser, já atualiza no Caderno.');
   return L.join('\n')}
+
+/* ============ treinos (Strava) ============ */
+// Conta DIAS de treino, não atividades: a ponte do Strava já devolve a lista de dias (AAAA-MM-DD, horário local) sem repetição.
+const TR_LS='caderno.treinos';
+let TR=null,trBusy=false,trErr='';
+try{TR=JSON.parse(localStorage.getItem(TR_LS))}catch(e){}
+const trCfg=()=>{const s=db.settings||{};const sem=+s.treinoMetaSem||6;return{url:s.stravaUrl||'',key:s.stravaKey||'',sem,ano:+s.treinoMetaAno||sem*52,inicio:s.treinoInicio||'2027-01-01'}};
+const trBridge=()=>{const c=trCfg();return c.url&&c.key?c:null};
+const trCount=(dias,a,z)=>dias.filter(d=>d>=a&&d<=z).length;
+const trDiff=(a,b)=>Math.round((pdate(b)-pdate(a))/864e5);
+function trAnoIni(t){const c=trCfg();const y=t.slice(0,4)+'-01-01';return y<c.inicio?c.inicio:y}
+function trDesde(){const t=today();const w=habMon(t),a=trAnoIni(t);return w<a?w:a}
+async function trLoad(force){if(trBusy||!trBridge())return;trBusy=true;trErr='';const desde=trDesde();
+  try{const c=trBridge();const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'treinos',desde,fresh:!!force,key:c.key})});
+    const j=await r.json();if(j.error)throw new Error(j.error);TR={desde,dias:j.dias||[],at:Date.now()};try{localStorage.setItem(TR_LS,JSON.stringify(TR))}catch(e){}
+  }catch(e){trErr=e.message;if(force)toast('Não deu pra ler o Strava: '+e.message)}
+  trBusy=false;render()}
+function trBox(){
+  const c=trCfg(),t=today();
+  if(!trBridge())return `<section class="box tr"><h3><span>Treinos</span></h3><div class="hint">Ligue o Strava em <a href="#/settings" style="text-decoration:underline">Configurações → Treinos</a> e as barras andam sozinhas. Vários treinos no mesmo dia contam como um dia de treino.</div></section>`;
+  const desde=trDesde();
+  if((!TR||TR.desde!==desde||Date.now()-TR.at>15*60e3)&&!trBusy&&!trErr)setTimeout(trLoad,0);
+  const dias=TR?TR.dias:[];
+  // semana (segunda a domingo)
+  const mon=habMon(t),sun=habAdd(mon,6),wk=[...Array(7)].map((_,i)=>habAdd(mon,i));
+  const sem=trCount(dias,mon,sun);const fez=dias.includes(t);
+  const sobra=trDiff(t,sun)+(fez?0:1);const falta=Math.max(0,c.sem-sem);
+  const stS=sem>=c.sem?'batida':falta<=sobra?'ritmo':'atrasada';
+  const pS=Math.min(100,sem/c.sem*100);
+  // ano (de 1º de janeiro, ou da data de início)
+  const a=trAnoIni(t),fim=a.slice(0,4)+'-12-31',on=t>=a;
+  const ano=on?trCount(dias,a,t):0;
+  const exp=on?Math.round(c.ano*(trDiff(a,t)+1)/(trDiff(a,fim)+1)):0;
+  const stA=ano>=c.ano?'batida':(!exp||ano>=exp*0.9)?'ritmo':'atrasada';
+  const pA=Math.min(100,ano/c.ano*100),eA=Math.min(100,exp/c.ano*100);
+  const fd=x=>pdate(x).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const quando=TR&&TR.at?new Date(TR.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  return `<section class="box tr"><h3><span>Treinos</span><span class="c">${trBusy?'lendo o Strava…':trErr?`<span class="tr-err" title="${esc(trErr)}">Strava com erro</span>`:quando?'Strava · '+quando:''} <button class="iconbtn tr-re" title="Atualizar do Strava" onclick="trLoad(true)">↻</button></span></h3>
+    <div class="tr-grid">
+      <div class="hb-row"><div class="hb-top"><span class="hb-n">Semana</span><span class="hb-st ${stS}">${habStLbl[stS]}</span></div>
+        <div class="hb-bar"><i style="width:${pS}%"></i></div>
+        <div class="tr-dots">${wk.map(d=>`<span class="${dias.includes(d)?'on':''} ${d===t?'hj':''}" title="${pdate(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'})}">${HAB_DN[pdate(d).getDay()][0]}</span>`).join('')}</div>
+        <div class="hb-sub">${sem} de ${c.sem} dias de treino${sem>=c.sem?' · meta da semana batida':` · faltam ${falta}`}</div></div>
+      <div class="hb-row"><div class="hb-top"><span class="hb-n">${on?'Ano de '+a.slice(0,4):'Ano'}</span>${on?`<span class="hb-st ${stA}">${habStLbl[stA]}</span>`:''}</div>
+        <div class="hb-bar"><i style="width:${pA}%"></i>${on?`<b style="left:${eA}%" title="Esperado até hoje: ${exp}"></b>`:''}</div>
+        <div class="hb-sub">${on?`${ano} de ${c.ano} dias de treino · esperado até hoje: ${exp}`:`Começa a contar em ${fd(a)} · meta de ${c.ano} dias`}</div></div>
+    </div></section>`;
+}
 
 /* ============ registro do dia ============ */
 const REG_TIPOS=['Ideia','Recado','Reunião','Aprendizado','Outro'];
@@ -2227,6 +2281,16 @@ function viewSettings(){
     <label>Seu nome como aparece nos extratos (separe por vírgula). Transferências com esse nome contam como "Entre contas", não como gasto.</label><input value="${esc(settings().finSelf||'')}" placeholder="Nome completo" onchange="settings().finSelf=this.value.trim();FIN=null;finErr='';save()">
     <label>Chave da ponte de Finanças</label><input type="password" value="${esc(settings().finKey||'')}" onchange="settings().finKey=this.value.trim();FIN=null;finErr='';save()">
     ${finBridge()?'<div style="margin-top:8px"><span class="pill done">Ponte de Finanças ligada</span> <a href="#/w/sp_pessoal/financas" style="text-decoration:underline;font-size:14px">abrir Finanças</a></div>':''}
+    <h2 class="sec">Treinos (Strava)</h2>
+    <div class="note">As barras de treino em Pessoal → Hábitos leem o Strava por uma ponte própria (Apps Script "Central AJG · Strava"; passo a passo em caderno-dados/apps-script/strava/LEIA.md). Conta dias de treino: vários treinos no mesmo dia valem um.</div>
+    <label>Ponte do Strava: URL do app da Web</label><input value="${esc(settings().stravaUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec" onchange="settings().stravaUrl=this.value.trim();TR=null;trErr='';save()">
+    <label>Chave da ponte do Strava</label><input type="password" value="${esc(settings().stravaKey||'')}" onchange="settings().stravaKey=this.value.trim();TR=null;trErr='';save()">
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div><label>Meta por semana (dias)</label><input type="number" min="1" max="7" style="width:110px" value="${trCfg().sem}" onchange="settings().treinoMetaSem=Math.min(7,Math.max(1,+this.value||6));save();render()"></div>
+      <div><label>Meta no ano (dias)</label><input type="number" min="1" max="366" style="width:110px" value="${esc(settings().treinoMetaAno||'')}" placeholder="${trCfg().sem*52}" onchange="settings().treinoMetaAno=+this.value||'';save();render()"></div>
+      <div><label>Contar o ano a partir de</label><input type="date" style="width:auto" value="${trCfg().inicio}" onchange="settings().treinoInicio=this.value||'2027-01-01';TR=null;trErr='';save();render()"></div>
+    </div>
+    ${trBridge()?'<div style="margin-top:8px"><span class="pill done">Ponte do Strava ligada</span></div>':''}
     <h2 class="sec">Minha rotina (usada no encaixe automático)</h2>
     ${settings().routine.map((w,i)=>`<div class="row" style="cursor:default;gap:10px;flex-wrap:wrap"><span style="width:120px">${w.days.map(d=>WD[d]).join(', ')}</span><input type="time" value="${w.from}" style="width:auto" onchange="settings().routine[${i}].from=this.value;save()"> até <input type="time" value="${w.to}" style="width:auto" onchange="settings().routine[${i}].to=this.value;save()"><span class="grow">${w.spaces.length?w.spaces.map(id=>space(id)?.name||'').join(' + '):'qualquer frente'}</span></div>`).join('')}
     <h2 class="sec">Espaços</h2>
