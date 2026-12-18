@@ -745,6 +745,51 @@ table.tasks td.selc{width:28px}table.tasks tr.sel td{background:#f3efe7}
 .pz-note .pz-b[contenteditable=true]{background:#fbfaf6;border-radius:8px;padding:6px 8px;box-shadow:inset 0 0 0 1px var(--line)}
 .pz-lem{background:#fff8e6;border:1px solid #f1e2b5;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.55}
 .pz-lem small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.tp-nav{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.tp-tab{border:0;background:transparent;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;color:#5d574d;cursor:pointer}
+.tp-tab:hover{background:var(--hover)}.tp-tab.on{background:var(--ws-soft);color:var(--text);font-weight:600}
+.tp-tab span{font-size:12px;color:var(--muted);font-weight:500}
+.ev-head{background:var(--ws-soft);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.ev-kick{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ws)}
+.ev-cr{font-size:26px;font-weight:600;margin:4px 0 10px;display:flex;gap:2px;align-items:baseline;flex-wrap:wrap}
+.ev-crt{outline:none;border-radius:6px;padding:0 2px}.ev-crt:focus{background:#fff}
+.ev-crs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ev-rate{background:#fff;border-radius:12px;padding:12px 14px}
+.ev-rate label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.ev-rate input[type=range]{width:100%;accent-color:var(--ws)}
+.ev-rate small{display:block;font-size:12.5px;color:var(--muted)}
+.ev-spark{display:flex;gap:3px;align-items:flex-end;height:36px;margin-top:8px}.ev-spark i{flex:1;max-width:14px;background:var(--ws);opacity:.55;border-radius:3px 3px 0 0}
+.ev-bal{display:flex;align-items:center;gap:12px;font-size:13.5px;margin:6px 0 4px}
+.ev-bal b{font-size:20px}.ev-bal-l b{color:var(--ws)}.ev-bal-r b{color:#8a8378}
+.ev-bar{flex:1;height:10px;border-radius:999px;background:#efebe4;display:flex;overflow:hidden}
+.ev-bar .n{background:var(--ws)}.ev-bar .s{background:#c9c2b6}
+.ev-tip{font-size:13px;color:var(--muted);margin:4px 0 16px}
+.ev-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.ev-col{border-radius:16px;padding:14px;border:1px solid var(--line);background:var(--panel)}
+.ev-col.nao{background:#f3f8f1;border-color:#d8e7d2}.ev-col.sim{background:#f6f4f0}
+.ev-col h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}.ev-col h3 span{font-size:13px;color:var(--muted);font-weight:500}
+.ev-sub{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.ev-add{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:10px}
+.ev-add textarea,.ev-ot{width:100%;border:0;font:inherit;font-size:14.5px;resize:vertical;outline:none;background:transparent}
+.ev-ot{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;margin-top:6px}
+.ev-add-b{display:flex;gap:8px;align-items:center}.ev-add-b .sp{flex:1}
+.ev-add-b input[type=date]{border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;font-size:12.5px;background:#fff;color:#5d574d}
+.ev-add .pz-save{padding:6px 14px;font-size:13px}
+.ev-mic{width:34px;height:34px;border-radius:50%;border:0;background:var(--ws);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ev-mic svg{width:17px;height:17px}.ev-mic.rec{background:#c2410c;animation:pzp 1.4s infinite}
+.ev-col.sim .ev-mic,.ev-col.sim .pz-save{background:#8a8378}
+.ev-it{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid #efebe4}
+.ev-h{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:4px}.ev-h .sp{flex:1}
+.ev-h button{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:1px 5px;border-radius:6px}.ev-h button:hover{background:var(--hover);color:var(--text)}
+.ev-t{font-size:14.5px;line-height:1.5;white-space:pre-wrap;outline:none}
+.ev-t[contenteditable=true]{background:#fbfaf6;border-radius:6px;padding:4px 6px;box-shadow:inset 0 0 0 1px var(--line)}
+.ev-o{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ws);background:#f3f8f1;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.5;cursor:pointer}
+.ev-o b{font-weight:600;color:var(--ws)}
+.ev-ob{margin-top:6px;border:0;background:none;color:var(--ws);font-size:12.5px;cursor:pointer;padding:0}
+.ev-pend{margin:0 0 10px;font-size:13px}.ev-pend summary{cursor:pointer;color:var(--ws);font-weight:600;margin-bottom:6px}
+.ev-pend button{display:block;width:100%;text-align:left;border:1px dashed #cfe0c9;background:#fff;border-radius:10px;padding:7px 10px;margin-bottom:6px;font:inherit;font-size:13px;cursor:pointer}
+.ev-pend button:hover{border-style:solid}
+@media (max-width:820px){.ev-cols{grid-template-columns:1fr}.ev-cr{font-size:22px}}
 @media (max-width:820px){.pz-row{flex-direction:column;align-items:center}.pz-txt{width:100%}}
 /* rotina */
 .rt-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:#5d574d;margin-bottom:14px}
@@ -1376,7 +1421,7 @@ function migrate(){
   db.habits=db.habits||{items:[],log:{},reviews:{}}; db.habits.items=db.habits.items||[]; db.habits.log=db.habits.log||{}; db.habits.reviews=db.habits.reviews||{};
   db.tasks.forEach(t=>{if(t.priority==='média'||!t.priority)t.priority='normal'});
   db.areas=db.areas||[];
-  db.thoughts=db.thoughts||[];
+  db.thoughts=db.thoughts||[];db.crencas=db.crencas||[];db.evidencias=db.evidencias||[];
   if(window.__centralReady)migrateCentral();
 }
 migrate();
@@ -1532,7 +1577,7 @@ function renderSide(){
   const wsNav=sp=>{const s=space(sp);if(!s)return'';const L=wsLook(sp);const here=h.startsWith('#/w/'+sp)||(sp==='sp_pessoal'&&h==='#/habitos');const open=(ui.wsOpen||{})[sp]??here;const st=wsStats(sp);const tab=h.split('/')[3]||'';
     const sub=(k,ic,l,c)=>`<a class="nav-item ${here&&(tab===k||(k==='habitos'&&h==='#/habitos'))?'active':''}" href="${wsHref(sp,k)}"><span class="e">${ic}</span><span class="lbl">${esc(l)}</span>${c?`<span class="cnt">${c}</span>`:''}</a>`;
     return `<div class="nav-item ws-nav ${here&&(!tab||(sp==='sp_pessoal'&&tab==='hoje'))&&h!=='#/habitos'?'active':''}" onclick="go('${wsHref(sp)}')"><span class="ic"><span class="ws-dot" style="background:${L.color}">${L.mono}</span></span><span class="lbl">${esc(s.name)}</span>${st.late?`<span class="cnt red" title="atrasadas">${st.late}</span>`:''}<button class="add chev ${open?'open':''}" title="Abrir setores" onclick="event.stopPropagation();wsToggle('${sp}')">›</button></div>
-    ${open?`<div class="children">${sp==='sp_pessoal'?sub('habitos','🌱','Hábitos',habLeft()||'')+sub('rotina','🗓️','Semana')+sub('financas','💰','Finanças')+sub('pensamentos','💭','Pensamentos'):''}${areasOf(sp).map(a=>sub(a.id,a.icon,a.name)).join('')}</div>`:''}`};
+    ${open?`<div class="children">${sp==='sp_pessoal'?sub('habitos','🌱','Hábitos',habLeft()||'')+sub('rotina','🗓️','Semana')+sub('financas','💰','Finanças')+sub('terapia','🧠','Terapia'):''}${areasOf(sp).map(a=>sub(a.id,a.icon,a.name)).join('')}</div>`:''}`};
   const pins=db.pages.filter(p=>p.pinned);
   $('#side').innerHTML=`
     <div class="brand"><span class="logo ajg">AJG</span>Central AJG</div>
@@ -2646,7 +2691,7 @@ function wsStats(sp,aid){const t=today();const ts=db.tasks.filter(x=>x.spaceId==
 const wRow=(x,showArea)=>{const t=today();const a=area(x.areaId);return `<div class="row w-row ${x.status==='done'?'done':''}" onclick="openTask('${x.id}')"><input type="checkbox" ${x.status==='done'?'checked':''} onclick="event.stopPropagation();toggleTask('${x.id}')"><span class="grow">${!isMine(x)?`<b class="who">${esc(x.owner)}</b> `:''}${esc(x.title)}</span><span class="meta-r hide-h">${showArea&&a?`<span class="w-atag">${a.icon} ${esc(a.name)}</span>`:''}${x.status==='doing'?'<span class="w-st doing">fazendo</span>':''}${prioPill(x.priority)}${datePill(x,t)}</span>${x.status!=='done'?quickActs(x.id):''}</div>`};
 
 function wsTabs(sp,tab){
-  const T=sp==='sp_pessoal'?[['hoje','☀️','Hoje'],['habitos','🌱','Hábitos'],['rotina','🗓️','Semana'],['financas','💰','Finanças'],['pensamentos','💭','Pensamentos'],['agenda','📅','Agenda']]:[['','◎','Visão geral']];
+  const T=sp==='sp_pessoal'?[['hoje','☀️','Hoje'],['habitos','🌱','Hábitos'],['rotina','🗓️','Semana'],['financas','💰','Finanças'],['terapia','🧠','Terapia'],['agenda','📅','Agenda']]:[['','◎','Visão geral']];
   let html=T.map(([k,ic,l])=>`<a class="ws-tab ${tab===k?'on':''}" href="${k==='agenda'?'#/agenda':wsHref(sp,k)}"><span class="e">${ic}</span>${l}</a>`).join('');
   const as=areasOf(sp);let last=null;
   as.forEach(a=>{if(a.kind!==last){html+=`<span class="ws-div">${a.kind==='projeto'?'Projetos':'Setores'}</span>`;last=a.kind}
@@ -2677,7 +2722,7 @@ function viewWorkspace(sp,tab){
   else if(tab==='habitos')body=viewHabits(true);
   else if(tab==='rotina')body=wsRotina();
   else if(tab==='financas')body=wsFinancas();
-  else if(tab==='pensamentos')body=wsPensamentos();
+  else if(tab==='terapia'||tab==='pensamentos')body=wsTerapia(tab);
   else if(area(tab)&&area(tab).spaceId===sp)body=wsArea(area(tab));
   else body=wsOverview(sp);
   return `<div class="wrap wide calm ws" style="--ws:${wsLook(sp).color};--ws-soft:${wsLook(sp).soft}">${wsHero(sp,tab)}<div class="ws-body">${body}</div></div>`;
@@ -2790,12 +2835,12 @@ function wsPensamentos(){
     const c=pzCat(t.cat);
     html+=`<div class="pz-note" data-id="${t.id}"><div class="pz-h"><span>${c[1]} ${c[2]}</span><span>·</span><span>${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>${t.via==='voz'?'<span title="Gravado por voz">🎙️</span>':''}${t.editedAt?'<span>· editado</span>':''}<span class="sp"></span>
       <select onchange="pzSet('${t.id}','cat',this.value)" style="font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff">${PZ_CATS.map(x=>`<option value="${x[0]}" ${t.cat===x[0]?'selected':''}>${x[1]} ${x[2]}</option>`).join('')}</select>
-      <button onclick="pzEdit('${t.id}')">editar</button><button onclick="pzDel('${t.id}')">apagar</button></div>
+      ${t.cat!=='pensamento'&&!db.evidencias.some(e=>e.thoughtId===t.id)?`<button onclick="evFromThought('${t.id}')" title="Guardar como situação que não confirma a crença">→ mapa</button>`:''}<button onclick="pzEdit('${t.id}')">editar</button><button onclick="pzDel('${t.id}')">apagar</button></div>
       <div class="pz-b">${esc(t.text)}</div></div>`});
   const n=c=>db.thoughts.filter(t=>t.cat===c).length;
   return `<section class="pz-cap"><h3>Joga aqui o que passou pela cabeça</h3>
     <p>Aperta o microfone e fala. Coisas boas que você fez, conquistou, percebeu sobre você. Fica salvo com dia e hora.</p>
-    <div class="pz-row"><button class="pz-mic" id="pz-mic" onclick="pzToggle()" title="Gravar">${I('mic')}</button>
+    <div class="pz-row"><button class="pz-mic" id="pz-mic" data-for="pz-in" onclick="pzToggle('pz-in')" title="Gravar">${I('mic')}</button>
       <div class="pz-txt"><textarea id="pz-in" placeholder="Fala ou escreve aqui...">${esc(ui.pzDraft||'')}</textarea>
         <div class="pz-st" id="pz-st">${pzSR()?'Toca no microfone pra começar a falar.':'Este navegador não transcreve voz. Use o microfone do teclado do celular (ditado) ou escreva.'}</div>
         <div class="pz-acts">${PZ_CATS.map(c=>`<button class="pz-chip ${cur===c[0]?'on':''}" onclick="ui.pzNew='${c[0]}';saveUI();$$('.pz-acts .pz-chip').forEach(b=>b.classList.toggle('on',b.dataset.c==='${c[0]}'))" data-c="${c[0]}">${c[1]} ${c[2]}</button>`).join('')}<span class="sp"></span>
@@ -2807,6 +2852,62 @@ function wsPensamentos(){
       <input id="pz-q" placeholder="Buscar..." value="${esc(ui.pzQ||'')}"></div>
     ${html||`<div class="empty">${all.length?'Nada com esse filtro.':'Ainda nada por aqui. O primeiro pensamento bom fica salvo assim que você gravar.'}</div>`}`;
 }
+function wsTerapia(tab){
+  if(tab==='pensamentos'){ui.tpTab='pensamentos';saveUI();history.replaceState(null,'','#/w/sp_pessoal/terapia');lastHash=location.hash}
+  const t=ui.tpTab||'pensamentos';
+  const b=(k,ic,l,n)=>`<button class="tp-tab ${t===k?'on':''}" onclick="pzStop();ui.tpTab='${k}';saveUI();render()">${ic} ${l}${n?` <span>${n}</span>`:''}</button>`;
+  return `<div class="tp-nav">${b('pensamentos','💭','Pensamentos',db.thoughts.length)}${b('mapa','🧭','Mapa de evidências',db.evidencias.length)}</div>${t==='mapa'?wsMapa():wsPensamentos()}`;
+}
+function crAtual(){
+  if(!db.crencas.length){db.crencas.push({id:uid(),text:'Não sou capaz',createdAt:Date.now(),ratings:[]});save()}
+  return db.crencas.find(c=>c.id===ui.crId)||db.crencas[0];
+}
+function wsMapa(){
+  const c=crAtual();const ev=db.evidencias.filter(e=>e.crencaId===c.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.createdAt-a.createdAt);
+  const nao=ev.filter(e=>e.lado==='nao'),sim=ev.filter(e=>e.lado==='sim');const tot=nao.length+sim.length;
+  const rt=c.ratings||[];const hoje=rt.find(r=>r.d===today());const last=rt[rt.length-1];const first=rt[0];
+  const fd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+  const item=e=>`<div class="ev-it" data-id="${e.id}"><div class="ev-h"><span>${fd(e.date)}</span>${e.thoughtId?'<span title="Veio dos pensamentos">💭</span>':''}<span class="sp"></span><button onclick="evEdit('${e.id}')">editar</button><button onclick="evDel('${e.id}')">apagar</button></div>
+    <div class="ev-t">${esc(e.text)}</div>
+    ${e.lado==='sim'?(e.outro?`<div class="ev-o" onclick="evOutro('${e.id}')"><b>Outro jeito de ver:</b> ${esc(e.outro)}</div>`:`<button class="ev-ob" onclick="evOutro('${e.id}')">＋ outro jeito de ver isso</button>`):''}</div>`;
+  const add=(lado,ph)=>`<div class="ev-add"><textarea id="ev-in-${lado}" rows="2" placeholder="${ph}"></textarea><div class="ev-add-b"><button class="ev-mic" data-for="ev-in-${lado}" onclick="pzToggle('ev-in-${lado}')" title="Gravar por voz">${I('mic')}</button><input type="date" id="ev-d-${lado}" value="${today()}"><span class="sp"></span><button class="pz-save" onclick="evAdd('${lado}')">Adicionar</button></div></div>`;
+  const pend=db.thoughts.filter(t=>t.cat!=='pensamento'&&!db.evidencias.some(e=>e.thoughtId===t.id&&e.crencaId===c.id));
+  return `<div id="ev-map">
+    <section class="ev-head"><div class="ev-kick">A crença que estou testando</div>
+      <div class="ev-cr"><span>“</span><span class="ev-crt" contenteditable="true" spellcheck="false" onblur="crSet(this.innerText)">${esc(c.text)}</span><span>”</span></div>
+      ${true?`<div class="ev-crs">${db.crencas.map(x=>`<button class="pz-chip ${x.id===c.id?'on':''}" onclick="pzStop();ui.crId='${x.id}';saveUI();render()">${esc(x.text)}</button>`).join('')}<button class="pz-chip" onclick="crNova()">＋ outra crença</button></div>`:''}
+      <div class="ev-rate"><label>Quanto eu acredito nisso hoje? <b id="ev-rv">${hoje?hoje.v:(last?last.v:50)}%</b></label>
+        <input type="range" min="0" max="100" step="5" value="${hoje?hoje.v:(last?last.v:50)}" oninput="$('#ev-rv').textContent=this.value+'%'" onchange="crRate(this.value)">
+        <small>${rt.length?(rt.length>1?`Começou em ${first.v}% (${fd(first.d)}) · última nota ${last.v}% (${fd(last.d)})`:`Primeira nota: ${first.v}% em ${fd(first.d)}${hoje?'':'. Mexe na barra pra registrar hoje'}`):'Mexe na barra pra registrar. Dá pra acompanhar se isso muda com o tempo.'}</small>
+        ${rt.length>1?`<div class="ev-spark">${rt.slice(-30).map(r=>`<i style="height:${Math.max(4,r.v)}%" title="${fd(r.d)}: ${r.v}%"></i>`).join('')}</div>`:''}</div>
+    </section>
+    <div class="ev-bal"><div class="ev-bal-l"><b>${nao.length}</b> não confirmam</div><div class="ev-bar">${tot?`<i class="n" style="width:${nao.length/tot*100}%"></i><i class="s" style="width:${sim.length/tot*100}%"></i>`:''}</div><div class="ev-bal-r"><b>${sim.length}</b> confirmam</div></div>
+    <p class="ev-tip">A cabeça costuma dar mais peso pras situações que confirmam. Aqui as duas ficam lado a lado, com data, pra você olhar pros fatos.</p>
+    <div class="ev-cols">
+      <section class="ev-col nao"><h3>🌱 Não confirmam <span>${nao.length}</span></h3><small class="ev-sub">Situações em que eu fui capaz, dei conta, resolvi, aprendi.</small>
+        ${add('nao','O que aconteceu que mostra o contrário?')}
+        ${pend.length?`<details class="ev-pend"><summary>Trazer dos pensamentos (${pend.length})</summary>${pend.slice(0,30).map(t=>`<button onclick="evFromThought('${t.id}')">${pzCat(t.cat)[1]} ${esc(t.text.length>110?t.text.slice(0,110)+'…':t.text)}</button>`).join('')}</details>`:''}
+        ${nao.map(item).join('')||'<div class="empty">Ainda vazio. Comece pelas pequenas: elas contam.</div>'}</section>
+      <section class="ev-col sim"><h3>☁️ Confirmam <span>${sim.length}</span></h3><small class="ev-sub">Situações que me fizeram acreditar nisso. Dá pra anotar outro jeito de ver cada uma.</small>
+        ${add('sim','Que situação parece confirmar?')}
+        ${sim.map(item).join('')||'<div class="empty">Nada anotado aqui.</div>'}</section>
+    </div></div>`;
+}
+function evBind(){$$('.ev-add textarea').forEach(t=>t.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();evAdd(t.id.slice(6))}}));if(pzOn)pzUI()}
+function crSet(v){v=v.trim().replace(/^[“"]|[”"]$/g,'');const c=crAtual();if(v&&v!==c.text){c.text=v;save()}render()}
+function crNova(){pzStop();const c={id:uid(),text:'Nova crença',createdAt:Date.now(),ratings:[]};db.crencas.push(c);ui.crId=c.id;saveUI();save();render();setTimeout(()=>{const el=$('.ev-crt');if(el){el.focus();document.execCommand('selectAll')}},50)}
+function crRate(v){const c=crAtual();c.ratings=c.ratings||[];const d=today();const r=c.ratings.find(x=>x.d===d);if(r)r.v=+v;else c.ratings.push({d,v:+v});save();render()}
+function evAdd(lado){const t=$('#ev-in-'+lado);const text=(t?.value||'').trim();if(!text){t&&t.focus();return}if(pzTgt==='ev-in-'+lado)pzStop();
+  db.evidencias.push({id:uid(),crencaId:crAtual().id,lado,text,date:$('#ev-d-'+lado)?.value||today(),createdAt:Date.now()});save();render();toast(lado==='nao'?'Mais uma evidência 🌱':'Anotado')}
+function evFromThought(id){const t=db.thoughts.find(x=>x.id===id);if(!t)return;const d=new Date(t.createdAt);
+  db.evidencias.push({id:uid(),crencaId:crAtual().id,lado:'nao',text:t.text,thoughtId:t.id,date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),createdAt:Date.now()});save();render();toast('Foi pro mapa 🌱')}
+function evEdit(id){const el=$(`.ev-it[data-id="${id}"] .ev-t`);if(!el)return;el.contentEditable='true';el.focus();
+  const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  el.onblur=()=>{const e=db.evidencias.find(x=>x.id===id);const v=el.innerText.trim();el.contentEditable='false';if(e&&v&&v!==e.text){e.text=v;save()}render()}}
+function evOutro(id){const e=db.evidencias.find(x=>x.id===id);if(!e)return;const box=$(`.ev-it[data-id="${id}"]`);const old=box.querySelector('.ev-o,.ev-ob');
+  const ta=document.createElement('textarea');ta.className='ev-ot';ta.rows=2;ta.placeholder='Se uma amiga vivesse isso, o que eu diria pra ela? Tem outra explicação?';ta.value=e.outro||'';old.replaceWith(ta);ta.focus();
+  ta.onblur=()=>{e.outro=ta.value.trim();save();render()}}
+function evDel(id){const i=db.evidencias.findIndex(x=>x.id===id);if(i<0)return;const [e]=db.evidencias.splice(i,1);save();render();toast('Apagado',()=>{db.evidencias.push(e);save();render()})}
 function pzBind(){
   const ta=$('#pz-in'),sv=$('#pz-save');
   ta.addEventListener('input',()=>{ui.pzDraft=ta.value;saveUI();sv.disabled=!ta.value.trim();if(!pzOn)pzVia=pzVia==='voz'&&ta.value.trim()?'voz':'texto'});
@@ -2814,22 +2915,26 @@ function pzBind(){
   const qi=$('#pz-q');qi.addEventListener('input',()=>{ui.pzQ=qi.value;saveUI();clearTimeout(qi._t);qi._t=setTimeout(()=>{render();const n=$('#pz-q');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)});
   if(pzOn)pzUI();
 }
-function pzUI(){const m=$('#pz-mic'),st=$('#pz-st');if(!m)return;m.classList.toggle('rec',pzOn);m.title=pzOn?'Parar':'Gravar';
-  if(st){st.classList.toggle('rec',pzOn);st.textContent=pzOn?'Ouvindo... toca de novo pra parar.':'Revisa o texto se quiser e toca em Salvar.'}}
-function pzToggle(){
-  const SR=pzSR();
-  if(!SR){toast('Este navegador não transcreve voz. Use o ditado do teclado.');$('#pz-in').focus();return}
-  if(pzOn){pzOn=false;try{pzRec.stop()}catch(e){}pzUI();return}
-  const ta=$('#pz-in');pzBase=ta.value.trim()?ta.value.trim()+' ':'';
+let pzTgt='pz-in';
+function pzUI(){$$('.pz-mic,.ev-mic').forEach(m=>{const on=pzOn&&m.dataset.for===pzTgt;m.classList.toggle('rec',on);m.title=on?'Parar':'Gravar por voz'});
+  const st=$('#pz-st');if(st&&(pzTgt==='pz-in'||!pzOn)){const on=pzOn&&pzTgt==='pz-in';st.classList.toggle('rec',on);st.textContent=on?'Ouvindo... toca de novo pra parar.':($('#pz-in')?.value.trim()?'Revisa o texto se quiser e toca em Salvar.':'Toca no microfone pra começar a falar.')}}
+function pzToggle(id){
+  id=id||'pz-in';const SR=pzSR();const ta=document.getElementById(id);
+  if(!SR){toast('Este navegador não transcreve voz. Use o ditado do teclado.');ta&&ta.focus();return}
+  if(pzOn){const same=pzTgt===id;pzOn=false;try{pzRec.stop()}catch(e){}pzUI();if(same)return}
+  pzTgt=id;pzBase=ta.value.trim()?ta.value.trim()+' ':'';
   pzRec=new SR();pzRec.lang='pt-BR';pzRec.continuous=true;pzRec.interimResults=true;
-  pzRec.onresult=e=>{let fin='',mid='';for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript):(mid+=r[0].transcript))}
-    const t=$('#pz-in');if(!t)return;const v=(pzBase+fin+mid).replace(/\s+/g,' ').replace(/^\s/,'');t.value=v.charAt(0).toUpperCase()+v.slice(1);ui.pzDraft=t.value;const sv=$('#pz-save');if(sv)sv.disabled=!t.value.trim();t.scrollTop=t.scrollHeight};
-  pzRec.onerror=e=>{const m={'not-allowed':'Permite o microfone pro site nas configurações do navegador.','service-not-allowed':'Permite o microfone pro site nas configurações do navegador.','no-speech':'Não ouvi nada. Tenta de novo.','network':'Sem internet pra transcrever agora.'}[e.error];if(m)toast(m)};
-  pzRec.onend=()=>{if(pzOn){try{pzRec.start();const t=$('#pz-in');pzBase=t&&t.value.trim()?t.value.trim()+' ':'';return}catch(e){}}pzOn=false;saveUI();pzUI()};
-  try{pzRec.start();pzOn=true;pzVia='voz';pzUI()}catch(e){toast('Não consegui abrir o microfone.')}
+  const rec=pzRec;
+  rec.onresult=e=>{if(rec!==pzRec)return;let fin='',mid='';for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript):(mid+=r[0].transcript))}
+    const t=document.getElementById(pzTgt);if(!t)return;const v=(pzBase+fin+mid).replace(/\s+/g,' ').replace(/^\s/,'');t.value=v.charAt(0).toUpperCase()+v.slice(1);
+    t.dispatchEvent(new Event('input'));t.scrollTop=t.scrollHeight};
+  rec.onerror=e=>{const m={'not-allowed':'Permite o microfone pro site nas configurações do navegador.','service-not-allowed':'Permite o microfone pro site nas configurações do navegador.','no-speech':'Não ouvi nada. Tenta de novo.','network':'Sem internet pra transcrever agora.'}[e.error];if(m)toast(m)};
+  rec.onend=()=>{if(rec!==pzRec)return;if(pzOn){try{rec.start();const t=document.getElementById(pzTgt);pzBase=t&&t.value.trim()?t.value.trim()+' ':'';return}catch(e){}}pzOn=false;pzUI()};
+  try{rec.start();pzOn=true;if(id==='pz-in')pzVia='voz';pzUI()}catch(e){toast('Não consegui abrir o microfone.')}
 }
+function pzStop(){if(pzOn){pzOn=false;try{pzRec.stop()}catch(e){}}}
 function pzSave(){
-  if(pzOn){pzOn=false;try{pzRec.stop()}catch(e){}}
+  pzStop();
   const ta=$('#pz-in');const text=(ta?ta.value:ui.pzDraft||'').trim();if(!text)return;
   db.thoughts.push({id:uid(),text,cat:ui.pzNew||'conquista',via:pzVia,createdAt:Date.now()});
   ui.pzDraft='';pzVia='texto';saveUI();save();render();toast('Guardado 💛');
@@ -2939,7 +3044,7 @@ function afterRender(r,id){
   }
   if(r==='agenda')renderCal();
   if(r==='w'){const wq=$('#wquick');if(wq)wq.addEventListener('keydown',e=>{if(e.key==='Enter'&&wq.value.trim()){const q=parseQuick(wq.value);if(!q.title)return;const A=area(wq.dataset.area);db.tasks.push({id:uid(),status:'todo',owner:'Juju',spaceId:wq.dataset.sp,areaId:A?A.id:null,projectId:A?.pageId||null,notes:'',createdAt:Date.now(),...q});save();render();const n=$('#wquick');if(n)n.focus();toast('Tarefa criada')}});
-    if($('#ph-day'))wsFillDay();if($('#pz-in'))pzBind();if($('.rtw-grid'))rtBind();}
+    if($('#ph-day'))wsFillDay();if($('#pz-in'))pzBind();if($('#ev-map'))evBind();if($('.rtw-grid'))rtBind();}
   if(r==='home'||!r)loadCaminho();
   if(r==='registro'){const ri=$('#regin');ri.focus();ri.addEventListener('keydown',e=>{if(e.key==='Enter'&&ri.value.trim()){db.inbox.push({id:uid(),text:ri.value.trim(),tipo:'',spaceId:'',date:today(),processed:false,createdAt:Date.now()});save();render()}})}
   if(r==='tasks'&&ui.taskView==='board'){
