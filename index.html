@@ -716,6 +716,36 @@ table.tasks td.selc{width:28px}table.tasks tr.sel td{background:#f3efe7}
 .pd-row i{width:4px;align-self:stretch;border-radius:4px;flex-shrink:0}
 .pd-t{width:42px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .pd-row small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+/* pensamentos */
+.pz-cap{background:var(--ws-soft);border-radius:18px;padding:18px;margin-bottom:18px}
+.pz-cap h3{margin:0 0 4px;font-size:17px}.pz-cap p{margin:0 0 14px;color:#5d574d;font-size:13.5px}
+.pz-row{display:flex;gap:14px;align-items:flex-start}
+.pz-mic{flex-shrink:0;width:64px;height:64px;border-radius:50%;border:0;background:var(--ws);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -10px var(--ws);transition:transform .15s}
+.pz-mic svg{width:28px;height:28px}.pz-mic:hover{transform:scale(1.05)}
+.pz-mic.rec{background:#c2410c;animation:pzp 1.4s infinite}
+@keyframes pzp{0%{box-shadow:0 0 0 0 rgba(194,65,12,.45)}100%{box-shadow:0 0 0 18px rgba(194,65,12,0)}}
+.pz-txt{flex:1;min-width:0}
+.pz-txt textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.5;resize:vertical;background:#fff}
+.pz-st{font-size:12.5px;color:var(--muted);margin:6px 0 10px;min-height:16px}.pz-st.rec{color:#c2410c;font-weight:600}
+.pz-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pz-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:#5d574d}
+.pz-chip.on{background:var(--ws);border-color:var(--ws);color:#fff}
+.pz-acts .sp{flex:1}
+.pz-save{background:var(--ws);color:#fff;border:0;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.pz-save:disabled{opacity:.4;cursor:default}
+.pz-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.pz-bar input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;background:#fff}
+.pz-day{font-size:12.5px;font-weight:600;color:var(--muted);margin:18px 2px 8px}.pz-day::first-letter{text-transform:uppercase}
+.pz-note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.pz-note .pz-h{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.pz-note .pz-h .sp{flex:1}
+.pz-note .pz-h button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12.5px;padding:2px 6px;border-radius:6px}
+.pz-note .pz-h button:hover{background:var(--hover);color:var(--text)}
+.pz-note .pz-b{font-size:15px;line-height:1.55;white-space:pre-wrap;outline:none}
+.pz-note .pz-b[contenteditable=true]{background:#fbfaf6;border-radius:8px;padding:6px 8px;box-shadow:inset 0 0 0 1px var(--line)}
+.pz-lem{background:#fff8e6;border:1px solid #f1e2b5;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.55}
+.pz-lem small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+@media (max-width:820px){.pz-row{flex-direction:column;align-items:center}.pz-txt{width:100%}}
 /* rotina */
 .rt-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:#5d574d;margin-bottom:14px}
 .rt-legend span{display:flex;align-items:center;gap:6px}.rt-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
@@ -1346,6 +1376,7 @@ function migrate(){
   db.habits=db.habits||{items:[],log:{},reviews:{}}; db.habits.items=db.habits.items||[]; db.habits.log=db.habits.log||{}; db.habits.reviews=db.habits.reviews||{};
   db.tasks.forEach(t=>{if(t.priority==='média'||!t.priority)t.priority='normal'});
   db.areas=db.areas||[];
+  db.thoughts=db.thoughts||[];
   if(window.__centralReady)migrateCentral();
 }
 migrate();
@@ -1501,7 +1532,7 @@ function renderSide(){
   const wsNav=sp=>{const s=space(sp);if(!s)return'';const L=wsLook(sp);const here=h.startsWith('#/w/'+sp)||(sp==='sp_pessoal'&&h==='#/habitos');const open=(ui.wsOpen||{})[sp]??here;const st=wsStats(sp);const tab=h.split('/')[3]||'';
     const sub=(k,ic,l,c)=>`<a class="nav-item ${here&&(tab===k||(k==='habitos'&&h==='#/habitos'))?'active':''}" href="${wsHref(sp,k)}"><span class="e">${ic}</span><span class="lbl">${esc(l)}</span>${c?`<span class="cnt">${c}</span>`:''}</a>`;
     return `<div class="nav-item ws-nav ${here&&(!tab||(sp==='sp_pessoal'&&tab==='hoje'))&&h!=='#/habitos'?'active':''}" onclick="go('${wsHref(sp)}')"><span class="ic"><span class="ws-dot" style="background:${L.color}">${L.mono}</span></span><span class="lbl">${esc(s.name)}</span>${st.late?`<span class="cnt red" title="atrasadas">${st.late}</span>`:''}<button class="add chev ${open?'open':''}" title="Abrir setores" onclick="event.stopPropagation();wsToggle('${sp}')">›</button></div>
-    ${open?`<div class="children">${sp==='sp_pessoal'?sub('habitos','🌱','Hábitos',habLeft()||'')+sub('rotina','🗓️','Semana')+sub('financas','💰','Finanças'):''}${areasOf(sp).map(a=>sub(a.id,a.icon,a.name)).join('')}</div>`:''}`};
+    ${open?`<div class="children">${sp==='sp_pessoal'?sub('habitos','🌱','Hábitos',habLeft()||'')+sub('rotina','🗓️','Semana')+sub('financas','💰','Finanças')+sub('pensamentos','💭','Pensamentos'):''}${areasOf(sp).map(a=>sub(a.id,a.icon,a.name)).join('')}</div>`:''}`};
   const pins=db.pages.filter(p=>p.pinned);
   $('#side').innerHTML=`
     <div class="brand"><span class="logo ajg">AJG</span>Central AJG</div>
@@ -2615,7 +2646,7 @@ function wsStats(sp,aid){const t=today();const ts=db.tasks.filter(x=>x.spaceId==
 const wRow=(x,showArea)=>{const t=today();const a=area(x.areaId);return `<div class="row w-row ${x.status==='done'?'done':''}" onclick="openTask('${x.id}')"><input type="checkbox" ${x.status==='done'?'checked':''} onclick="event.stopPropagation();toggleTask('${x.id}')"><span class="grow">${!isMine(x)?`<b class="who">${esc(x.owner)}</b> `:''}${esc(x.title)}</span><span class="meta-r hide-h">${showArea&&a?`<span class="w-atag">${a.icon} ${esc(a.name)}</span>`:''}${x.status==='doing'?'<span class="w-st doing">fazendo</span>':''}${prioPill(x.priority)}${datePill(x,t)}</span>${x.status!=='done'?quickActs(x.id):''}</div>`};
 
 function wsTabs(sp,tab){
-  const T=sp==='sp_pessoal'?[['hoje','☀️','Hoje'],['habitos','🌱','Hábitos'],['rotina','🗓️','Semana'],['financas','💰','Finanças'],['agenda','📅','Agenda']]:[['','◎','Visão geral']];
+  const T=sp==='sp_pessoal'?[['hoje','☀️','Hoje'],['habitos','🌱','Hábitos'],['rotina','🗓️','Semana'],['financas','💰','Finanças'],['pensamentos','💭','Pensamentos'],['agenda','📅','Agenda']]:[['','◎','Visão geral']];
   let html=T.map(([k,ic,l])=>`<a class="ws-tab ${tab===k?'on':''}" href="${k==='agenda'?'#/agenda':wsHref(sp,k)}"><span class="e">${ic}</span>${l}</a>`).join('');
   const as=areasOf(sp);let last=null;
   as.forEach(a=>{if(a.kind!==last){html+=`<span class="ws-div">${a.kind==='projeto'?'Projetos':'Setores'}</span>`;last=a.kind}
@@ -2646,6 +2677,7 @@ function viewWorkspace(sp,tab){
   else if(tab==='habitos')body=viewHabits(true);
   else if(tab==='rotina')body=wsRotina();
   else if(tab==='financas')body=wsFinancas();
+  else if(tab==='pensamentos')body=wsPensamentos();
   else if(area(tab)&&area(tab).spaceId===sp)body=wsArea(area(tab));
   else body=wsOverview(sp);
   return `<div class="wrap wide calm ws" style="--ws:${wsLook(sp).color};--ws-soft:${wsLook(sp).soft}">${wsHero(sp,tab)}<div class="ws-body">${body}</div></div>`;
@@ -2742,6 +2774,73 @@ async function wsFillDay(){
   $('#ph-day').innerHTML=all.map(x=>`<div class="pd-row ${x.e<=now?'past':''} ${x.task?'task':''}" ${x.task?`onclick="openTask('${x.task}')"`:''}><span class="pd-t">${x.s}</span><i style="background:${x.task?spaceColor(x.sp):(x.color||'#cfc8bb')}"></i><span class="grow">${x.task?'✅ ':''}${esc(x.l)}</span>${x.cal?`<small>${esc(x.cal)}</small>`:''}</div>`).join('')||`<div class="empty">${gOn()?'Agenda livre hoje.':'Conecte o Google Calendar em Configurações pra ver suas reuniões aqui.'}</div>`;
 }
 function rtDay(x){const t=today();if(x.status!=='done'&&x.due&&x.due<t&&!(x.block&&x.block.date>=t))return t;return x.block?.date||x.due||''}
+/* ============ pensamentos (voz) ============ */
+const PZ_CATS=[['conquista','🏆','Conquista'],['sobremim','💛','Sobre mim'],['gratidao','🙏','Gratidão'],['pensamento','💭','Pensamento']];
+const pzCat=k=>PZ_CATS.find(c=>c[0]===k)||PZ_CATS[3];
+let pzRec=null,pzOn=false,pzBase='',pzVia='texto';
+const pzSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function wsPensamentos(){
+  const f=ui.pzCat||'',q=(ui.pzQ||'').toLowerCase();const cur=ui.pzNew||'conquista';
+  const all=[...db.thoughts].sort((a,b)=>b.createdAt-a.createdAt);
+  const list=all.filter(t=>(!f||t.cat===f)&&(!q||t.text.toLowerCase().includes(q)));
+  const lem=ui.pzLem&&db.thoughts.find(t=>t.id===ui.pzLem);
+  let day='',html='';
+  list.forEach(t=>{const d=new Date(t.createdAt);const k=d.toDateString();
+    if(k!==day){day=k;html+=`<div class="pz-day">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`}
+    const c=pzCat(t.cat);
+    html+=`<div class="pz-note" data-id="${t.id}"><div class="pz-h"><span>${c[1]} ${c[2]}</span><span>·</span><span>${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>${t.via==='voz'?'<span title="Gravado por voz">🎙️</span>':''}${t.editedAt?'<span>· editado</span>':''}<span class="sp"></span>
+      <select onchange="pzSet('${t.id}','cat',this.value)" style="font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff">${PZ_CATS.map(x=>`<option value="${x[0]}" ${t.cat===x[0]?'selected':''}>${x[1]} ${x[2]}</option>`).join('')}</select>
+      <button onclick="pzEdit('${t.id}')">editar</button><button onclick="pzDel('${t.id}')">apagar</button></div>
+      <div class="pz-b">${esc(t.text)}</div></div>`});
+  const n=c=>db.thoughts.filter(t=>t.cat===c).length;
+  return `<section class="pz-cap"><h3>Joga aqui o que passou pela cabeça</h3>
+    <p>Aperta o microfone e fala. Coisas boas que você fez, conquistou, percebeu sobre você. Fica salvo com dia e hora.</p>
+    <div class="pz-row"><button class="pz-mic" id="pz-mic" onclick="pzToggle()" title="Gravar">${I('mic')}</button>
+      <div class="pz-txt"><textarea id="pz-in" placeholder="Fala ou escreve aqui...">${esc(ui.pzDraft||'')}</textarea>
+        <div class="pz-st" id="pz-st">${pzSR()?'Toca no microfone pra começar a falar.':'Este navegador não transcreve voz. Use o microfone do teclado do celular (ditado) ou escreva.'}</div>
+        <div class="pz-acts">${PZ_CATS.map(c=>`<button class="pz-chip ${cur===c[0]?'on':''}" onclick="ui.pzNew='${c[0]}';saveUI();$$('.pz-acts .pz-chip').forEach(b=>b.classList.toggle('on',b.dataset.c==='${c[0]}'))" data-c="${c[0]}">${c[1]} ${c[2]}</button>`).join('')}<span class="sp"></span>
+        <button class="pz-save" id="pz-save" onclick="pzSave()" ${(ui.pzDraft||'').trim()?'':'disabled'}>Salvar</button></div></div></div></section>
+    ${lem?`<div class="pz-lem"><small>Lembra disso? · ${new Date(lem.createdAt).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}</small>${esc(lem.text)}</div>`:''}
+    <div class="pz-bar"><button class="pz-chip ${!f?'on':''}" onclick="ui.pzCat='';saveUI();render()">Tudo · ${all.length}</button>
+      ${PZ_CATS.map(c=>`<button class="pz-chip ${f===c[0]?'on':''}" onclick="ui.pzCat='${c[0]}';saveUI();render()">${c[1]} ${c[2]} · ${n(c[0])}</button>`).join('')}
+      ${all.length>1?`<button class="pz-chip" onclick="pzLembrar()">✨ Me lembra de algo bom</button>`:''}
+      <input id="pz-q" placeholder="Buscar..." value="${esc(ui.pzQ||'')}"></div>
+    ${html||`<div class="empty">${all.length?'Nada com esse filtro.':'Ainda nada por aqui. O primeiro pensamento bom fica salvo assim que você gravar.'}</div>`}`;
+}
+function pzBind(){
+  const ta=$('#pz-in'),sv=$('#pz-save');
+  ta.addEventListener('input',()=>{ui.pzDraft=ta.value;saveUI();sv.disabled=!ta.value.trim();if(!pzOn)pzVia=pzVia==='voz'&&ta.value.trim()?'voz':'texto'});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();pzSave()}});
+  const qi=$('#pz-q');qi.addEventListener('input',()=>{ui.pzQ=qi.value;saveUI();clearTimeout(qi._t);qi._t=setTimeout(()=>{render();const n=$('#pz-q');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)});
+  if(pzOn)pzUI();
+}
+function pzUI(){const m=$('#pz-mic'),st=$('#pz-st');if(!m)return;m.classList.toggle('rec',pzOn);m.title=pzOn?'Parar':'Gravar';
+  if(st){st.classList.toggle('rec',pzOn);st.textContent=pzOn?'Ouvindo... toca de novo pra parar.':'Revisa o texto se quiser e toca em Salvar.'}}
+function pzToggle(){
+  const SR=pzSR();
+  if(!SR){toast('Este navegador não transcreve voz. Use o ditado do teclado.');$('#pz-in').focus();return}
+  if(pzOn){pzOn=false;try{pzRec.stop()}catch(e){}pzUI();return}
+  const ta=$('#pz-in');pzBase=ta.value.trim()?ta.value.trim()+' ':'';
+  pzRec=new SR();pzRec.lang='pt-BR';pzRec.continuous=true;pzRec.interimResults=true;
+  pzRec.onresult=e=>{let fin='',mid='';for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript):(mid+=r[0].transcript))}
+    const t=$('#pz-in');if(!t)return;const v=(pzBase+fin+mid).replace(/\s+/g,' ').replace(/^\s/,'');t.value=v.charAt(0).toUpperCase()+v.slice(1);ui.pzDraft=t.value;const sv=$('#pz-save');if(sv)sv.disabled=!t.value.trim();t.scrollTop=t.scrollHeight};
+  pzRec.onerror=e=>{const m={'not-allowed':'Permite o microfone pro site nas configurações do navegador.','service-not-allowed':'Permite o microfone pro site nas configurações do navegador.','no-speech':'Não ouvi nada. Tenta de novo.','network':'Sem internet pra transcrever agora.'}[e.error];if(m)toast(m)};
+  pzRec.onend=()=>{if(pzOn){try{pzRec.start();const t=$('#pz-in');pzBase=t&&t.value.trim()?t.value.trim()+' ':'';return}catch(e){}}pzOn=false;saveUI();pzUI()};
+  try{pzRec.start();pzOn=true;pzVia='voz';pzUI()}catch(e){toast('Não consegui abrir o microfone.')}
+}
+function pzSave(){
+  if(pzOn){pzOn=false;try{pzRec.stop()}catch(e){}}
+  const ta=$('#pz-in');const text=(ta?ta.value:ui.pzDraft||'').trim();if(!text)return;
+  db.thoughts.push({id:uid(),text,cat:ui.pzNew||'conquista',via:pzVia,createdAt:Date.now()});
+  ui.pzDraft='';pzVia='texto';saveUI();save();render();toast('Guardado 💛');
+}
+function pzSet(id,k,v){const t=db.thoughts.find(x=>x.id===id);if(!t)return;t[k]=v;save();render()}
+function pzEdit(id){const el=$(`.pz-note[data-id="${id}"] .pz-b`);if(!el)return;el.contentEditable='true';el.focus();
+  const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  el.onblur=()=>{const t=db.thoughts.find(x=>x.id===id);const v=el.innerText.trim();el.contentEditable='false';if(t&&v&&v!==t.text){t.text=v;t.editedAt=Date.now();save()}render()}}
+function pzDel(id){const i=db.thoughts.findIndex(x=>x.id===id);if(i<0)return;const [t]=db.thoughts.splice(i,1);save();render();toast('Apagado',()=>{db.thoughts.push(t);save();render()})}
+function pzLembrar(){const b=db.thoughts.filter(t=>t.cat!=='pensamento'&&t.id!==ui.pzLem);const pool=b.length?b:db.thoughts;ui.pzLem=pool[Math.floor(Math.random()*pool.length)].id;saveUI();render()}
+
 function wsRotina(){
   const t=today();const base=pdate(ui.rtWeek||t);const mon=new Date(base);mon.setDate(base.getDate()-((base.getDay()+6)%7));
   const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return dstr(d)});
@@ -2840,7 +2939,7 @@ function afterRender(r,id){
   }
   if(r==='agenda')renderCal();
   if(r==='w'){const wq=$('#wquick');if(wq)wq.addEventListener('keydown',e=>{if(e.key==='Enter'&&wq.value.trim()){const q=parseQuick(wq.value);if(!q.title)return;const A=area(wq.dataset.area);db.tasks.push({id:uid(),status:'todo',owner:'Juju',spaceId:wq.dataset.sp,areaId:A?A.id:null,projectId:A?.pageId||null,notes:'',createdAt:Date.now(),...q});save();render();const n=$('#wquick');if(n)n.focus();toast('Tarefa criada')}});
-    if($('#ph-day'))wsFillDay();if($('.rtw-grid'))rtBind();}
+    if($('#ph-day'))wsFillDay();if($('#pz-in'))pzBind();if($('.rtw-grid'))rtBind();}
   if(r==='home'||!r)loadCaminho();
   if(r==='registro'){const ri=$('#regin');ri.focus();ri.addEventListener('keydown',e=>{if(e.key==='Enter'&&ri.value.trim()){db.inbox.push({id:uid(),text:ri.value.trim(),tipo:'',spaceId:'',date:today(),processed:false,createdAt:Date.now()});save();render()}})}
   if(r==='tasks'&&ui.taskView==='board'){
